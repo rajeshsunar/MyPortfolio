@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rajesh Sunar | Portfolio</title>
+<meta name="claude:search" content="A personal portfolio website for Rajesh Sunar, a computer science student and designer in Nepal looking for an internship. It has an AI chat that answers questions about Rajesh's work and an AI matcher that compares a job description with Rajesh's projects. Clear liquid washes the hero portrait from teal to orange. Visitors filter projects while a 3D model made of blocks rebuilds itself, and an illustrated figure falls along the timeline and lands at the contact form. A cursor lab shows 36 live mouse cursor effects such as trails, magnifier, magnetic button and spotlight. A faint grid of background dots moves away from the pointer. Minimal look in off-white, black and one blue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Rajesh Sunar: computer science student, designer and builder in Kathmandu, open to internships.">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="dots" aria-hidden="true"></canvas>
+<a class="skip" href="#projects">Skip to projects</a>
+<header>
+  <a href="#hero">Rajesh Sunar</a>
+  <nav id="nav" aria-label="Main"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#ai">Ask AI</a><a href="#services">Services</a><a href="#about" class="wide">About</a><a href="#contact">Contact</a></nav>
+  <button id="change" class="for-mouse" type="button" aria-expanded="false" aria-controls="ask">Cursor: <span id="now">Crosshair</span></button>
+  <button id="theme" class="ghost" type="button">Dark mode</button>
+  <button class="btn" type="button" data-resume>Resume</button>
+  <div id="ask" class="for-mouse" role="group" aria-labelledby="askt" inert>
+    <p id="askt">Which cursor do you like?</p>
+    <div id="few"></div>
+    <div class="ends"><a id="all" href="#lab">See all 36</a><button id="noask" type="button">Close</button></div>
+  </div>
+</header>
+<main>
+<section id="hero">
+  <h1>Data, design and code, open to internships</h1>
+  <div class="shot">
+    <button id="me" type="button" aria-label="Change the portrait">
+      <img src="img/hero.webp" width="840" height="1500" alt="Portrait in a teal fleece jacket, hands in pockets, looking to the side" fetchpriority="high">
+      <img src="img/left.webp" width="840" height="1500" alt="" fetchpriority="low">
+      <img src="img/right.webp" width="840" height="1500" alt="" fetchpriority="low">
+      <canvas id="liquid" aria-hidden="true"></canvas>
+    </button>
+    <span class="tip for-touch" aria-hidden="true">Tap the photo</span>
+  </div>
+  <div class="words1">
+    <p>I’m Rajesh, a final-year computer science student in Kathmandu. I clean data, train models, ship to the cloud and design things people understand quickly.</p>
+    <div class="row"><a class="btn full" href="#ai">Ask my AI about me</a><a class="btn" href="#contact">Contact me</a></div>
+  </div>
+</section>
+<section id="experience">
+  <div id="drop" class="still">
+    <svg id="line" aria-hidden="true"><clipPath id="done"><rect id="cut" x="0" y="0" width="0" height="0"/></clipPath><path/><path clip-path="url(#done)"/></svg>
+    <h2>Experience</h2>
+    <ol id="time"></ol>
+  </div>
+</section>
+<section id="projects">
+  <div id="model">
+    <div id="stage"></div>
+    <div class="side">
+      <h2>Projects</h2>
+      <p id="say" aria-live="polite"></p>
+      <div id="switch" role="group" aria-label="Filter projects"></div>
+      <button id="knock" class="btn" type="button" hidden>Knock it down</button>
+    </div>
+    <div id="slot" tabindex="0" role="img" aria-label="A 3D model made of blocks that changes with the kind of work you choose. Left and right arrow keys turn it."><div id="flat"></div></div>
+  </div>
+  <div id="grid"></div>
+</section>
+<section id="ai">
+  <div class="top"><div><h2>Ask AI about my work</h2><p class="lead">Two tools that read only what’s on this page. <span class="pill" data-ai>Keyword mode</span></p></div></div>
+  <div class="aigrid">
+    <div class="panel">
+      <h3>Chat with my portfolio</h3>
+      <p class="hint">Ask anything a recruiter might ask.</p>
+      <div id="chips"><button type="button">What has Rajesh done with Python?</button><button type="button">Any cloud or DevOps experience?</button><button type="button">What design work has Rajesh done?</button></div>
+      <div id="chatlog" aria-live="polite"><div class="msg bot">Hi! I know Rajesh’s projects, skills and timeline. What would you like to know?</div></div>
+      <form id="chatform"><label class="sr" for="chatin">Your question</label><input id="chatin" placeholder="Type a question" autocomplete="off"><button id="chatgo" class="btn full">Ask</button></form>
+    </div>
+    <div class="panel">
+      <h3>Match a job to my projects</h3>
+      <p class="hint">Paste a job description and see which projects fit best.</p>
+      <form id="matchform"><label class="sr" for="jd">Job description</label><textarea id="jd" placeholder="Paste the job description here"></textarea><button id="matchgo" class="btn full">Match my work</button></form>
+      <div id="mresult" hidden><small id="mhow"></small><p id="msum"></p><ol id="mlist"></ol><div id="mskills"></div></div>
+    </div>
+  </div>
+</section>
+<section id="lab">
+  <div class="top"><div><h2>Cursor lab</h2><p class="lead"><span class="for-mouse">Move over any square and click or drag in it. Choose a name with a dot to use that cursor on the whole site.</span><span class="for-touch">Drag your finger inside any square to take over. On a computer, you can use these on the whole site.</span></p></div>
+    <div class="row"><button class="btn" id="play" type="button">Pause demos</button><button class="btn for-mouse" id="plain" type="button">Use normal cursor</button></div></div>
+  <ul id="cells"></ul>
+  <p id="using" class="note for-mouse" role="status"></p>
+</section>
+<section id="services">
+  <div><h2>Freelance work</h2><p>I also take small jobs while I look for a full-time role.</p></div>
+  <div id="jobs"></div>
+</section>
+<section id="about">
+  <div class="intro">
+    <div>
+    <h2>I like knowing how the whole thing works</h2>
+    <p>I study computer science with a focus on data science at King’s College. Alongside classes I lead Samaanta Foundation’s digital team, have taught robotics in community schools, and build cloud pipelines for fun. I’m looking for a team where data, design and code all help.</p>
+    </div>
+    <dl id="skills"></dl>
+  </div>
+</section>
+<section id="contact">
+  <div><h2>Have a role or a job in mind?</h2><p>Tell me what you need. A few lines is enough to start.</p>
+    <ul><li>GitHub: rajeshsunar</li><li>LinkedIn: Rajesh Sunar</li><li>Based in Kathmandu, Nepal</li></ul></div>
+  <form id="form" novalidate>
+    <label for="name">Your name<input id="name" autocomplete="name" aria-describedby="name-e"><span class="err" id="name-e"></span></label>
+    <label for="email">Email<input id="email" type="email" autocomplete="email" aria-describedby="email-e"><span class="err" id="email-e"></span></label>
+    <label for="message">Message<textarea id="message" aria-describedby="message-e"></textarea><span class="err" id="message-e"></span></label>
+    <button class="btn full">Send message</button>
+    <p id="sent" role="status"></p>
+  </form>
+  <div id="ground" aria-hidden="true"><div id="rider"><div id="splash"></div><svg id="board" viewBox="0 0 160 26"><g stroke="#141414" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M38 11v5M122 11v5" stroke-width="6"/><path d="M4 2.500C10 9 16 10 24 10H136C144 10 150 9 156 2.500" fill="none" stroke-width="8.500"/><path d="M4 2.500C10 9 16 10 24 10H136C144 10 150 9 156 2.500" fill="none" stroke="#ff6a1f" stroke-width="4"/><g class="wheel"><circle cx="38" cy="18.500" r="6" fill="#fff"/><path d="M38 15.500v6"/></g><g class="wheel"><circle cx="122" cy="18.500" r="6" fill="#fff"/><path d="M122 15.500v6"/></g></g></svg><img id="land" src="img/land.webp" width="840" height="764" alt="" loading="lazy"></div></div>
+</section>
+<div id="track" aria-hidden="true"><div id="tools"></div><div id="fig"><div><div><img src="img/first.webp" alt=""><img src="img/second.webp" alt=""><img src="img/random.webp" alt=""><img src="img/before.webp" alt=""></div></div></div></div>
+</main>
+<footer><span>Rajesh Sunar</span><a href="#hero">Back to top</a></footer>
+<dialog id="project" aria-labelledby="ptitle"><button id="shut" type="button">Close</button><div id="detail"></div></dialog>
+<canvas id="trail" popover="manual" aria-hidden="true"></canvas>
+<div id="view" aria-hidden="true"><span>View</span></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+<script type="module" src="lab.js"></script>
+<script type="module" src="ai.js"></script>
+<script type="module" src="dots.js"></script>
+<script type="module" src="hero.js"></script>
+<script type="module" src="figure.js"></script>
+</body>
+</html>
