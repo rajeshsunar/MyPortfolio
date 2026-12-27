@@ -96,12 +96,28 @@ const checks = {
 };
 const check = id => { const m = checks[id]($(id).value); $(id + '-e').textContent = m; $(id).setAttribute('aria-invalid', !!m); return !m; };
 for (const id in checks) $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid') === 'true') check(id); });
-$('form').addEventListener('submit', e => {
+const SEND_TO = 'https://formspree.io/f/xwlbajer';
+$('form').addEventListener('submit', async e => {
   e.preventDefault();
+  const form = e.currentTarget, button = form.querySelector('button');
+  if (button.disabled) return;
   const bad = Object.keys(checks).filter(id => !check(id));
   if (bad.length) { $('sent').textContent = ''; return $(bad[0]).focus(); }
-  // The database step replaces this line with a real send.
-  $('sent').textContent = 'Your details look right. This is a preview, so nothing was sent.';
+  button.disabled = true;
+  $('sent').textContent = 'Sending...';
+  try {
+    const res = await fetch(SEND_TO, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name: $('name').value, email: $('email').value, message: $('message').value })
+    });
+    if (!res.ok) throw new Error(res.status);
+    form.reset();
+    $('sent').textContent = 'Thanks! Your message was sent. I’ll reply by email.';
+  } catch {
+    $('sent').textContent = 'Sorry, that didn’t send. Please try again or message me on LinkedIn.';
+  }
+  button.disabled = false;
 });
 for (const b of document.querySelectorAll('[data-resume]')) b.onclick = () => {
   $('toast').textContent = 'The resume file will be added here.'; $('toast').classList.add('up');
