@@ -6,6 +6,8 @@
 <meta name="claude:search" content="A personal portfolio website for Rajesh Sunar, a computer science student and designer in Nepal looking for an internship and job opportunities. It has an AI chat that answers questions about Rajesh's work and an AI matcher that compares a job description with Rajesh's projects. Clear liquid washes the hero portrait from teal to orange. Visitors filter projects while a 3D model made of blocks rebuilds itself, and an illustrated figure falls along the timeline and lands at the contact form. A cursor lab shows 36 live mouse cursor effects such as trails, magnifier, magnetic button and spotlight. A faint grid of background dots moves away from the pointer. Minimal look in off-white, black and one blue.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Rajesh Sunar: computer science student, designer and builder in Kathmandu, open to internships.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="canonical" href="https://myportfolio-hazel-two-94.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rajesh Sunar">
@@ -100,14 +102,14 @@
   <p id="using" class="note for-mouse" role="status"></p>
 </section>
 <section id="services">
-  <div><h2>Freelance work</h2><p>I also take small jobs while I look for a full-time role.</p></div>
+  <div><h2>Freelance work</h2><p>I take on small jobs only when I’m not committed to a full-time role.</p></div>
   <div id="jobs"></div>
 </section>
 <section id="about">
   <div class="intro">
     <div>
     <h2>I like knowing how the whole thing works</h2>
-    <p>I study computer science with a focus on data science at King’s College. Alongside classes I lead Samaanta Foundation’s digital team, have taught robotics in community schools, and build cloud pipelines for fun. I’m looking for a team where data, design and code all help.</p>
+    <p>I study computer science with a focus on data science at King’s College. Alongside classes I lead Samaanta Foundation’s digital team, have taught robotics in government schools, and keep learning new skills by building cloud pipelines, data projects and apps. I’m looking for a team where data, design and code all help.</p>
     </div>
     <dl id="skills"></dl>
   </div>
@@ -128,10 +130,15 @@
 </main>
 <footer><span>Rajesh Sunar</span><a href="#hero">Back to top</a></footer>
 <dialog id="project" aria-labelledby="ptitle"><button id="shut" type="button">Close</button><div id="detail"></div></dialog>
+<dialog id="reader" aria-labelledby="rbar">
+  <div class="bar"><p id="rbar">Resume</p><a class="btn full" data-pdf download="Rajesh-Sunar-Resume.pdf" href="resume/Rajesh-Sunar-Resume.pdf">Download PDF</a><button class="btn" id="rshut" type="button">Close</button></div>
+  <div id="pages" tabindex="0" role="region" aria-label="Resume pages"><div class="fit"></div></div>
+</dialog>
 <canvas id="trail" popover="manual" aria-hidden="true"></canvas>
 <div id="view" aria-hidden="true"><span>View</span></div>
 <div id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
+<script type="module" src="resume.js"></script>
 <script type="module" src="lab.js"></script>
 <script type="module" src="ai.js"></script>
 <script type="module" src="dots.js"></script>

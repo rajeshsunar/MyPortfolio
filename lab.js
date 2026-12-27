@@ -10,7 +10,7 @@ function colours(host) {
   s.remove(); return C;
 }
 let C = colours(document.body);
-const CBlue = colours($('contact'));
+const CBlue = colours($('contact')), CPaper = colours(document.querySelector('.sheet') || document.body); // the paper stays white in dark mode
 
 const fresh = () => ({ x: 0, y: 0, vx: 0, vy: 0, t: 0, dt: 0, w: 0, h: 0, down: false, click: false, m: {}, past: [], C, at });
 function at(ago) {
@@ -77,7 +77,7 @@ function lens(o) {
 
 /* One effect over the whole page. The real pointer hides only for effects that replace it. */
 const over = $('trail'), page = fresh(), pt = { x: 0, y: 0, down: false };
-let chosen = null, kept = null, pageRaf = 0, pageLast = 0, until = 0, blue = false;
+let chosen = null, kept = null, pageRaf = 0, pageLast = 0, until = 0, blue = false, paper = false;
 function choose(i, save) {
   chosen = i; page.m = {}; page.past = []; page.lens = null; lens(null); over.getContext('2d').clearRect(0, 0, over.width, over.height);
   for (const b of $('cells').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.i === i);
@@ -95,7 +95,7 @@ function pageLoop(now) {
   const dt = Math.min(.05, Math.max(.001, (now - pageLast) / 1000)); pageLast = now;
   if (chosen === null || !page.w) return;
   if (!page.past.length) { page.x = pt.x; page.y = pt.y; }
-  page.C = blue ? CBlue : C; page.box = box(); advance(page, pt.x, pt.y, pt.down, dt); paint(over, page, cursors[chosen], false); if (page.lens) lens(page.lens);
+  page.C = blue ? CBlue : paper ? CPaper : C; page.box = box(); advance(page, pt.x, pt.y, pt.down, dt); paint(over, page, cursors[chosen], false); if (page.lens) lens(page.lens);
   if (now < until) pageRaf = requestAnimationFrame(pageLoop);
 }
 const wakePage = () => { until = performance.now() + 2000; if (!pageRaf) { pageLast = performance.now(); pageRaf = requestAnimationFrame(pageLoop); } };
@@ -105,15 +105,15 @@ const track = e => {
   const demo = !!e.target.closest?.('#cells canvas,#me');
   over.style.opacity = +!demo; page.el = e.target.closest?.('a,button,summary,label'); page.hot = !!page.el;
   document.documentElement.classList.toggle('bare', !!cursors[chosen].bare && !demo);
-  blue = !!e.target.closest?.('#contact,footer'); pt.x = e.clientX; pt.y = e.clientY; pt.down = e.buttons > 0; wakePage();
+  blue = !!e.target.closest?.('#contact,footer'); paper = !!e.target.closest?.('.sheet'); pt.x = e.clientX; pt.y = e.clientY; pt.down = e.buttons > 0; wakePage();
 };
 for (const n of ['pointermove', 'pointerdown', 'pointerup']) addEventListener(n, track, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { over.style.opacity = 0; });
 addEventListener('scroll', () => { if (page.el && chosen !== null) wakePage(); }, { passive: true });
 new ResizeObserver(() => { page.w = over.clientWidth; page.h = over.clientHeight; }).observe(over);
-// An open project sits in the browser's top layer, so the effect joins it and goes back on top each time
+// An open project or the resume sits in the browser's top layer, so the effect joins it and goes back on top each time
 const raise = () => { try { if (over.matches(':popover-open')) over.hidePopover(); over.showPopover(); } catch {} };
-new MutationObserver(raise).observe($('project'), { attributes: true, attributeFilter: ['open'] });
+for (const id of ['project', 'reader']) new MutationObserver(raise).observe($(id), { attributes: true, attributeFilter: ['open'] });
 raise();
 
 /* The question: a small card under the menu. Pointing at a name tries it, clicking keeps it. */

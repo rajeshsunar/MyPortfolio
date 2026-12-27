@@ -1,14 +1,14 @@
 // AI chat, project matcher and scroll reveal.
 // Both AI tools read only from content.js. Without Claude they fall back to a keyword search.
-import { person, kinds, projects, skills, timeline, services, certificates } from './content.js';
+import { person, kinds, projects, skills, hobbies, timeline, services, certificates, cv } from './content.js';
 
 const $ = id => document.getElementById(id);
-const facts = JSON.stringify({ person, kinds, projects: projects.map(({ art, ...p }) => p), skills, timeline, services, certificates });
+const facts = JSON.stringify({ person, kinds, projects: projects.map(({ art, ...p }) => p), skills, hobbies, timeline, services, certificates, cv });
 const brief = `You answer visitors' questions on ${person.name}'s portfolio website, referring to ${person.name} by name (never use he or she). Use ONLY the facts below. If the facts don't cover something, say you don't know and suggest using the contact form. Keep answers to 2-4 short sentences, friendly and plain. No markdown.\n\nFACTS:\n${facts}`;
 let sample = null;
 
 /* ---------- local fallback: keyword search over content.js ---------- */
-const words = s => (String(s).toLowerCase().match(/[a-z0-9+#.]{2,}/g) || []).filter(w => !STOP.has(w));
+const words = s => (String(s).toLowerCase().match(/[a-z0-9+#.]{2,}/g) || []).map(w => w.replace(/\.+$/, '')).filter(w => !STOP.has(w));
 const STOP = new Set('the and for with you your are was has have this that what does did can how who his her their our from about any into job role will work skills skill experience years year use using used able strong good team a an of to in on is it as at be or by we'.split(' '));
 const textOf = p => [p.title, p.tools, p.short, p.did, p.problem, kinds[p.kind].name].join(' ');
 function score(q) {
@@ -30,6 +30,11 @@ function bubble(who, text) {
 }
 function localAnswer(q) {
   const { proj, sk } = score(q);
+  if (!proj.length && !sk.length) { // nothing in the projects or skills: look through the CV
+    const qs = new Set(words(q)), text = e => [e.title, e.label, e.sub, e.text, ...(e.points || [])].filter(Boolean).join('. ');
+    const best = cv.sections.flatMap(s => s.entries.map(e => ({ s, e, n: new Set(words(s.title + ' ' + text(e)).filter(w => qs.has(w))).size }))).sort((a, b) => b.n - a.n)[0];
+    if (best.n) return `From the resume, under ${best.s.title}: ${[best.e.title || best.e.label, best.e.when].filter(Boolean).join(', ')}. ${best.e.text || best.e.sub || best.e.points[0]}.`.replace(/\.\.$/, '.');
+  }
   if (!proj.length && !sk.length) return `I couldn't find that in ${person.name}'s portfolio. The contact form below is the best way to ask directly.`;
   let a = '';
   if (sk.length) a += `${person.name} lists ${sk.slice(0, 5).join(', ')} on this portfolio. `;

@@ -2,11 +2,13 @@
 
 Open it: browsers block this site if you double-click index.html, so run it through a small local server.
 
-- Windows: double-click `start.bat` (needs Python or Node.js installed), then use the address it opens.
+- With Python: run `python -m http.server` in this folder, then open http://localhost:8000
 - VS Code: install the "Live Server" extension, right-click `index.html`, choose "Open with Live Server".
 
 ## Files
-- `content.js`: your projects, skills, timeline and services. Edit this first.
+- `content.js`: your projects, skills, timeline, services, `hobbies` and the full resume text (`cv`). Edit this first. A project's `year` and `links` are optional
+- `resume.js`: the full-screen resume reader behind the Resume button, built from `cv`
+- `resume/Rajesh-Sunar-Resume.pdf`: the file behind "Download PDF". To change it, replace it with the same name, and update `cv` so both say the same
 - `index.html`: page text, name, contact details
 - `style.css`: colors, type, layout
 - `app.js`: projects, menu, contact form

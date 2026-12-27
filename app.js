@@ -1,4 +1,4 @@
-import { kinds, projects, skills, timeline, services } from './content.js';
+import { kinds, projects, skills, hobbies, timeline, services } from './content.js';
 import { shapes, blockSvg } from './shapes.js';
 
 const $ = id => document.getElementById(id);
@@ -25,13 +25,14 @@ function marker(list, current) {
 $('switch').innerHTML = ['all', ...names].map(k => `<button type="button" data-k="${k}">${k === 'all' ? 'All work' : esc(kinds[k].name)}</button>`).join('');
 const pickMark = marker($('switch'), () => $('switch').querySelector('[aria-pressed=true]'));
 const shape = () => filter === 'all' ? 'dev' : filter;
+const kindYear = p => [kinds[p.kind].name, p.year].filter(Boolean).map(esc).join(', ');
 function drawProjects() {
   for (const b of $('switch').children) b.setAttribute('aria-pressed', b.dataset.k === filter);
   pickMark(); $('say').textContent = filter === 'all' ? 'Pick a kind of work and the blocks rebuild.' : kinds[filter].line;
   $('grid').innerHTML = projects.filter(p => filter === 'all' || p.kind === filter).map(p => `
     <a class="card" href="#${p.id}" style="view-transition-name:p-${p.id}">
       <span class="cover">${blockSvg(p.art)}</span>
-      <b>${esc(p.title)}</b><small>${esc(kinds[p.kind].name)}, ${esc(p.year)}</small><span>${esc(p.short)}</span>
+      <b>${esc(p.title)}</b><small>${kindYear(p)}</small><span>${esc(p.short)}</span>
     </a>`).join('');
 }
 function setFilter(k) {
@@ -72,8 +73,9 @@ function route() {
   if (!p) { if (box.open) box.close(); return; }
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   $('detail').innerHTML = `<div class="cover">${blockSvg(p.art)}</div>
-    <div class="words"><h2 id="ptitle" tabindex="-1">${esc(p.title)}</h2><p>${esc(kinds[p.kind].name)}, ${esc(p.year)}. Made with ${esc(p.tools)}.</p>
+    <div class="words"><h2 id="ptitle" tabindex="-1">${esc(p.title)}</h2><p>${kindYear(p)}. Made with ${esc(p.tools)}.</p>
     <h3>The problem</h3><p>${esc(p.problem)}</p><h3>What I did</h3><p>${esc(p.did)}</p><h3>How it turned out</h3><p>${esc(p.result)}</p>
+    ${p.links ? `<div class="row links">${p.links.map(l => `<a class="btn full" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}<span class="sr"> (opens in a new tab)</span></a>`).join('')}</div>` : ''}
     <a class="btn" href="#${next.id}">Next: ${esc(next.title)}</a></div>`;
   if (!box.open) box.showModal();
   box.scrollTop = 0; $('ptitle').focus({ preventScroll: true });
@@ -83,7 +85,7 @@ box.addEventListener('click', e => { if (e.target === box || e.target.closest('#
 addEventListener('hashchange', route); route();
 
 /* About */
-$('skills').innerHTML = names.map(k => `<div><dt>${esc(kinds[k].name)}</dt><dd>${skills[k].map(esc).join(', ')}</dd></div>`).join('');
+$('skills').innerHTML = Object.entries({ ...skills, Hobbies: hobbies }).filter(([, list]) => list.length).map(([name, list]) => `<div><dt>${esc(name)}</dt><dd>${list.map(esc).join(', ')}</dd></div>`).join('');
 $('time').innerHTML = timeline.map(t => `<li><b>${esc(t.year)}</b><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div></li>`).join('');
 /* Services */
 $('jobs').innerHTML = services.map((s, i) => `<details name="job"${i ? '' : ' open'}><summary>${esc(s.title)}</summary><p>${esc(s.text)}</p><p>${esc(s.get)}</p></details>`).join('');
@@ -119,7 +121,3 @@ $('form').addEventListener('submit', async e => {
   }
   button.disabled = false;
 });
-for (const b of document.querySelectorAll('[data-resume]')) b.onclick = () => {
-  $('toast').textContent = 'The resume file will be added here.'; $('toast').classList.add('up');
-  clearTimeout(b.t); b.t = setTimeout(() => $('toast').classList.remove('up'), 3500);
-};

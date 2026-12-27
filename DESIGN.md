@@ -20,7 +20,10 @@ Blue never colors a word inside a heading. Teal and orange belong to the figure 
 Instrument Sans only. Headings 500 weight, tight tracking. Sizes: 15, 17, 20, 24, 34, 40 to 60, 42 to 92. Body lines stay under 65 characters.
 
 ## Spacing and shape
-4px base. Sections 80 to 160px apart, content up to 1360px. Radius 6px on controls, 0 on pictures. No shadows except in the 3D scene and in the liquid's highlights.
+4px base. Sections 80 to 160px apart, content up to 1360px. Radius 6px on controls, 0 on pictures. No shadows except in the 3D scene, in the liquid's highlights and one soft shadow under the resume sheets.
+
+## Resume
+Not a section: it opens full screen from the Resume button in the menu. Exact A4 sheets of plain white paper with ink text, the same in light and dark mode: thin edge, square corners, one soft shadow. No texture, curls or clips. Real text, sized from the sheet's width. Pages split between entries, never inside one. On phones the paper stays white and the text flows at 16px. The page cursor uses its light colors over paper.
 
 ## Figure
 - Hero: tagline left, portrait in the middle, introduction and buttons right. Clear liquid follows the mouse and washes the teal photo into an orange one: side view when the mouse enters from the left, front view from the right. It ripples, bends the photo and dries up. Pointing at a button washes the whole portrait. The page cursor hides while the mouse is on the photo.
