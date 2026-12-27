@@ -40,6 +40,8 @@ const across = (t, w, h) => [w * (.5 + .36 * Math.sin(t * 1.1)), h * (.5 + .1 * 
 const presses = (t, w, h) => [w * (.5 + .22 * Math.sin(t * .8)), h * (.5 + .16 * Math.sin(t * 1.3)), t % 1.5 < .15];
 
 // page: can follow the pointer over the whole site. bare: replaces the arrow. path: how the demo moves by itself.
+// over: what to draw on the whole site when the demo has its own scene. There s.box is the small link or button under the pointer,
+// and setting s.lens = { x, y, r } shows the page inverted inside that circle.
 export const cursors = [
   { name: 'Dot trail', page: 1, draw(g, s) { for (let i = 1; i < 11; i++) { const p = s.at(i * .045); g.globalAlpha = 1 - i / 11; disc(g, p.x, p.y, 4.5 * (1 - i / 14), s.C.acc); } } },
   { name: 'Line trail', page: 1, draw(g, s) {
@@ -84,10 +86,13 @@ export const cursors = [
     const right = s.x > s.w - 80, low = s.y < 38; const str = `${Math.round(s.x)}, ${Math.round(s.y)}`, y = s.y + (low ? 24 : -24);
     g.font = '500 13px Instrument, sans-serif'; const w = g.measureText(str).width + 12, x = s.x + (right ? -14 - w / 2 : 14 + w / 2);
     pill(g, x, y, w, 21, 4, s.C.text); word(g, str, x, y, 13, s.C.bg, 500); } },
-  { name: 'Spotlight', path: across, draw(g, s) {
+  { name: 'Spotlight', page: 1, path: across, over(g, s) {
+    const p = lag(s, 14), r = spring(s, 'r', s.hot ? 190 : 150), f = g.createRadialGradient(p.x, p.y, r * .75, p.x, p.y, r);
+    f.addColorStop(0, '#0000'); f.addColorStop(1, '#0006'); g.fillStyle = f; g.fillRect(0, 0, s.w, s.h); }, draw(g, s) {
     const z = Math.min(54, s.w / 3.4), p = lag(s, 14); word(g, 'hello', s.w / 2, s.h / 2, z, s.C.dim);
     disc(g, p.x, p.y, 32, s.C.wash); g.beginPath(); g.arc(p.x, p.y, 32, 0, TAU); g.clip(); word(g, 'hello', s.w / 2, s.h / 2, z, s.C.text); } },
-  { name: 'Invert circle', bare: 1, path: across, draw(g, s) {
+  { name: 'Invert circle', page: 1, bare: 1, path: across, over(g, s) {
+    const p = lag(s, 22); s.lens = { x: p.x, y: p.y, r: Math.max(0, spring(s, 'r', s.hot ? 42 : 28)) }; disc(g, s.x, s.y, 3, s.C.bg); }, draw(g, s) {
     const z = Math.min(46, s.w / 4), p = lag(s, 14); word(g, 'invert', s.w / 2, s.h / 2, z, s.C.text);
     disc(g, p.x, p.y, 30, s.C.text); g.beginPath(); g.arc(p.x, p.y, 30, 0, TAU); g.clip(); word(g, 'invert', s.w / 2, s.h / 2, z, s.C.bg); } },
   { name: 'Magnifier', bare: 1, path: across, draw(g, s) {
@@ -100,7 +105,9 @@ export const cursors = [
   { name: 'Magnetic', path: across, draw(g, s) {
     const dx = s.x - s.w / 2, dy = s.y - s.h / 2, on = Math.hypot(dx, dy) < 66, x = s.w / 2 + spring(s, 'x', on ? dx * .45 : 0), y = s.h / 2 + spring(s, 'y', on ? dy * .45 : 0);
     pill(g, x, y, 96, 42, 21, s.C.text); word(g, 'Hover', x, y, 16, s.C.bg); } },
-  { name: 'Snap to button', bare: 1, path: across, draw(g, s) {
+  { name: 'Snap to button', page: 1, bare: 1, path: across, over(g, s) {
+    const b = s.box, x = spring(s, 'x', b ? b.x : s.x, 300, 26), y = spring(s, 'y', b ? b.y : s.y, 300, 26), w = Math.max(4, spring(s, 'w', b ? b.w + 12 : 22, 300, 26)), h = Math.max(4, spring(s, 'h', b ? b.h + 12 : 22, 300, 26));
+    g.strokeStyle = s.C.acc; g.lineWidth = 2; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, b ? 9 : 11); g.stroke(); disc(g, s.x, s.y, 3, s.C.acc); }, draw(g, s) {
     const cx = s.w / 2, cy = s.h / 2, on = Math.abs(s.x - cx) < 56 && Math.abs(s.y - cy) < 30; pill(g, cx, cy, 92, 42, 6, s.C.field); word(g, 'Snap', cx, cy, 16, s.C.text);
     const x = spring(s, 'x', on ? cx : s.x, 300, 26), y = spring(s, 'y', on ? cy : s.y, 300, 26), w = spring(s, 'w', on ? 104 : 22, 300, 26), h = spring(s, 'h', on ? 54 : 22, 300, 26);
     g.strokeStyle = s.C.acc; g.lineWidth = 2; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, mix(9, 11, +!on)); g.stroke(); } },
@@ -117,7 +124,7 @@ export const cursors = [
   { name: 'Click burst', page: 1, path: presses, draw(g, s) {
     if (s.click) for (let i = 0; i < 12; i++) add(s, { a: i * TAU / 12 });
     bits(g, s, .55, (b, k) => { g.rotate(b.a); const e = 1 - k ** 3; g.strokeStyle = s.C.acc; g.lineWidth = 3 * k; g.lineCap = 'round'; g.beginPath(); g.moveTo(8 + e * 26, 0); g.lineTo(8 + e * 26 + 11 * k, 0); g.stroke(); }); } },
-  { name: 'Hold to fill', path: (t, w, h) => [w * .5 + Math.sin(t) * 12, h * .5, t % 2.6 < 1.7], draw(g, s) {
+  { name: 'Hold to fill', page: 1, path: (t, w, h) => [w * .5 + Math.sin(t) * 12, h * .5, t % 2.6 < 1.7], draw(g, s) {
     s.m.f = clamp((s.m.f || 0) + (s.down ? s.dt / 1.3 : -s.dt * 3)); const x = s.x + 5, y = s.y + 8; ring(g, x, y, 25, s.C.field, 5);
     if (s.m.f >= 1) disc(g, x, y, 21, s.C.acc); g.strokeStyle = s.C.acc; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 25, -TAU / 4, -TAU / 4 + TAU * s.m.f); g.stroke(); } },
   { name: 'Drag select', path: (t, w, h) => { const k = clamp((t % 3) / 1.8), e = k * k * (3 - 2 * k); return [w * mix(.14, .8, e), h * mix(.14, .82, e), t % 3 < 2.4]; }, draw(g, s) {
@@ -129,7 +136,8 @@ export const cursors = [
     g.font = '600 24px Instrument, sans-serif'; const w = g.measureText('Select me').width, x = s.w / 2 - w / 2, k = clamp(s.x - x, 0, w); g.fillStyle = s.C.acc; g.fillRect(x, s.h / 2 - 17, k, 34); word(g, 'Select me', s.w / 2, s.h / 2, 24, s.C.text);
     g.save(); g.beginPath(); g.rect(x, 0, k, s.h); g.clip(); word(g, 'Select me', s.w / 2, s.h / 2, 24, s.C.onAcc); g.restore();
     g.strokeStyle = s.C.text; g.lineWidth = 1.8; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(s.x - 5, s.y + 19 * d); g.quadraticCurveTo(s.x, s.y + 19 * d, s.x, s.y + 15 * d); g.quadraticCurveTo(s.x, s.y + 19 * d, s.x + 5, s.y + 19 * d); } g.moveTo(s.x, s.y - 15); g.lineTo(s.x, s.y + 15); g.stroke(); } },
-  { name: 'Repel dots', draw(g, s) { lattice(s, 17, (x, y, d) => { const f = Math.max(0, 1 - d / 52) ** 2 * 26 / (d || 1); disc(g, x + (x - s.x) * f, y + (y - s.y) * f, 2, s.C.text); }); } },
+  { name: 'Repel dots', page: 1, over(g, s) {
+    lattice(s, 17, (x, y, d) => { if (d > 110) return; const f = Math.max(0, 1 - d / 70) ** 2 * 34 / (d || 1); g.globalAlpha = (1 - d / 110) * .9; disc(g, x + (x - s.x) * f, y + (y - s.y) * f, 1.8, s.C.acc); }); }, draw(g, s) { lattice(s, 17, (x, y, d) => { const f = Math.max(0, 1 - d / 52) ** 2 * 26 / (d || 1); disc(g, x + (x - s.x) * f, y + (y - s.y) * f, 2, s.C.text); }); } },
   { name: 'Grid bulge', draw(g, s) { lattice(s, 17, (x, y, d) => { const k = Math.max(0, 1 - d / 52); disc(g, x, y, 1.8 + k * 6, k > .12 ? s.C.acc : s.C.soft); }); } },
   { name: 'Compass field', draw(g, s) { g.lineCap = 'round'; g.lineWidth = 1.8; lattice(s, 20, (x, y, d) => { const a = Math.atan2(s.y - y, s.x - x), c = Math.cos(a) * 6, e = Math.sin(a) * 6; g.strokeStyle = d < 44 ? s.C.acc : s.C.text; g.beginPath(); g.moveTo(x - c, y - e); g.lineTo(x + c, y + e); g.stroke(); }); } },
   { name: 'Tilt card', draw(g, s) {

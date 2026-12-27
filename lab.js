@@ -23,12 +23,12 @@ function advance(s, x, y, down, dt) {
   s.click = down && !s.down; s.down = down;
   s.past.push({ x, y, t: s.t }); while (s.past.length > 2 && s.past[1].t < s.t - 1.2) s.past.shift();
 }
-function paint(cv, s, fx, withArrow) {
+function paint(cv, s, fx, demo) {
   const g = cv.getContext('2d'), r = Math.min(devicePixelRatio, 2);
   if (cv.width !== Math.round(s.w * r) || cv.height !== Math.round(s.h * r)) { cv.width = Math.round(s.w * r); cv.height = Math.round(s.h * r); }
   g.setTransform(r, 0, 0, r, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, s.w, s.h);
-  s.bare = fx.bare; g.save(); fx.draw(g, s); g.restore();
-  if (withArrow && !s.bare) arrow(g, s.x, s.y);
+  s.bare = fx.bare; g.save(); if (!demo && fx.over) fx.over(g, s); else fx.draw(g, s); g.restore();
+  if (demo && !s.bare) arrow(g, s.x, s.y);
 }
 
 /* The lab */
@@ -65,11 +65,21 @@ const label = () => { $('play').textContent = playing ? 'Pause demos' : 'Play de
 $('play').onclick = () => { playing = !playing; label(); run(); }; label();
 document.fonts.ready.then(() => { if (!playing) cells.forEach(poster); });
 
+// The small link or button under the pointer, measured every frame because buttons move and pages scroll
+function box() {
+  const r = page.el?.getBoundingClientRect(); if (!r || r.width > 420 || r.height > 90) return null;
+  const near = pt.x > r.left - 8 && pt.x < r.right + 8 && pt.y > r.top - 8 && pt.y < r.bottom + 8;
+  return near ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null;
+}
+function lens(o) {
+  over.style.backdropFilter = o ? 'invert(1) grayscale(1)' : ''; over.style.clipPath = o ? `circle(${o.r}px at ${o.x}px ${o.y}px)` : '';
+}
+
 /* One effect over the whole page. The real pointer hides only for effects that replace it. */
 const over = $('trail'), page = fresh(), pt = { x: 0, y: 0, down: false };
 let chosen = null, kept = null, pageRaf = 0, pageLast = 0, until = 0, blue = false;
 function choose(i, save) {
-  chosen = i; page.m = {}; page.past = []; over.getContext('2d').clearRect(0, 0, over.width, over.height);
+  chosen = i; page.m = {}; page.past = []; page.lens = null; lens(null); over.getContext('2d').clearRect(0, 0, over.width, over.height);
   for (const b of $('cells').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.i === i);
   for (const b of $('few').children) b.setAttribute('aria-pressed', b.dataset.i === String(i));
   $('plain').disabled = i === null; $('now').textContent = i === null ? 'Normal' : cursors[i].name;
@@ -85,7 +95,7 @@ function pageLoop(now) {
   const dt = Math.min(.05, Math.max(.001, (now - pageLast) / 1000)); pageLast = now;
   if (chosen === null || !page.w) return;
   if (!page.past.length) { page.x = pt.x; page.y = pt.y; }
-  page.C = blue ? CBlue : C; advance(page, pt.x, pt.y, pt.down, dt); paint(over, page, cursors[chosen], false);
+  page.C = blue ? CBlue : C; page.box = box(); advance(page, pt.x, pt.y, pt.down, dt); paint(over, page, cursors[chosen], false); if (page.lens) lens(page.lens);
   if (now < until) pageRaf = requestAnimationFrame(pageLoop);
 }
 const wakePage = () => { until = performance.now() + 2000; if (!pageRaf) { pageLast = performance.now(); pageRaf = requestAnimationFrame(pageLoop); } };
@@ -93,12 +103,13 @@ const track = e => {
   if (e.pointerType !== 'mouse' || chosen === null) return;
   // Demos have their own cursor, so the page effect steps aside there
   const demo = !!e.target.closest?.('#cells canvas,#me');
-  over.style.opacity = +!demo; page.hot = !!e.target.closest?.('a,button,summary,label');
+  over.style.opacity = +!demo; page.el = e.target.closest?.('a,button,summary,label'); page.hot = !!page.el;
   document.documentElement.classList.toggle('bare', !!cursors[chosen].bare && !demo);
   blue = !!e.target.closest?.('#contact,footer'); pt.x = e.clientX; pt.y = e.clientY; pt.down = e.buttons > 0; wakePage();
 };
 for (const n of ['pointermove', 'pointerdown', 'pointerup']) addEventListener(n, track, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { over.style.opacity = 0; });
+addEventListener('scroll', () => { if (page.el && chosen !== null) wakePage(); }, { passive: true });
 new ResizeObserver(() => { page.w = over.clientWidth; page.h = over.clientHeight; }).observe(over);
 // An open project sits in the browser's top layer, so the effect joins it and goes back on top each time
 const raise = () => { try { if (over.matches(':popover-open')) over.hidePopover(); over.showPopover(); } catch {} };
