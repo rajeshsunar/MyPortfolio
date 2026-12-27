@@ -89,22 +89,22 @@ export const cursors = [
   { name: 'Spotlight', page: 1, path: across, over(g, s) {
     const p = lag(s, 14), r = spring(s, 'r', s.hot ? 190 : 150), f = g.createRadialGradient(p.x, p.y, r * .75, p.x, p.y, r);
     f.addColorStop(0, '#0000'); f.addColorStop(1, '#0006'); g.fillStyle = f; g.fillRect(0, 0, s.w, s.h); }, draw(g, s) {
-    const z = Math.min(54, s.w / 3.4), p = lag(s, 14); word(g, 'hello', s.w / 2, s.h / 2, z, s.C.dim);
-    disc(g, p.x, p.y, 32, s.C.wash); g.beginPath(); g.arc(p.x, p.y, 32, 0, TAU); g.clip(); word(g, 'hello', s.w / 2, s.h / 2, z, s.C.text); } },
+    const z = Math.min(54, s.w / 3.4), p = lag(s, 14); word(g, 'hire me', s.w / 2, s.h / 2, z, s.C.dim);
+    disc(g, p.x, p.y, 32, s.C.wash); g.beginPath(); g.arc(p.x, p.y, 32, 0, TAU); g.clip(); word(g, 'hire me', s.w / 2, s.h / 2, z, s.C.text); } },
   { name: 'Invert circle', page: 1, bare: 1, path: across, over(g, s) {
     const p = lag(s, 22); s.lens = { x: p.x, y: p.y, r: Math.max(0, spring(s, 'r', s.hot ? 42 : 28)) }; disc(g, s.x, s.y, 3, s.C.bg); }, draw(g, s) {
-    const z = Math.min(46, s.w / 4), p = lag(s, 14); word(g, 'invert', s.w / 2, s.h / 2, z, s.C.text);
-    disc(g, p.x, p.y, 30, s.C.text); g.beginPath(); g.arc(p.x, p.y, 30, 0, TAU); g.clip(); word(g, 'invert', s.w / 2, s.h / 2, z, s.C.bg); } },
+    const z = Math.min(46, s.w / 4), p = lag(s, 14); word(g, 'hire me', s.w / 2, s.h / 2, z, s.C.text);
+    disc(g, p.x, p.y, 30, s.C.text); g.beginPath(); g.arc(p.x, p.y, 30, 0, TAU); g.clip(); word(g, 'hire me', s.w / 2, s.h / 2, z, s.C.bg); } },
   { name: 'Magnifier', bare: 1, path: across, draw(g, s) {
-    const text = () => ['Some small print that', 'nobody ever reads', 'until they look closer'].forEach((l, i) => word(g, l, s.w / 2, s.h / 2 + (i - 1) * 17, 13, s.C.text, 500));
+    const text = () => ['I can clean data', 'I can design', 'I can use cloud computing tools'].forEach((l, i) => word(g, l, s.w / 2, s.h / 2 + (i - 1) * 17, 13, s.C.text, 500));
     text(); g.strokeStyle = s.C.text; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(s.x + 22, s.y + 22); g.lineTo(s.x + 35, s.y + 35); g.stroke();
     disc(g, s.x, s.y, 30, s.C.bg); g.save(); g.beginPath(); g.arc(s.x, s.y, 30, 0, TAU); g.clip(); g.translate(s.x, s.y); g.scale(2, 2); g.translate(-s.x, -s.y); text(); g.restore(); ring(g, s.x, s.y, 30, s.C.text, 2.5); } },
   { name: 'Hover grow', bare: 1, path: across, draw(g, s) {
-    const on = Math.abs(s.x - s.w / 2) < 48 && Math.abs(s.y - s.h / 2) < 18, r = spring(s, 'r', on ? 34 : 5); word(g, 'Read more', s.w / 2, s.h / 2, 18, s.C.text);
-    disc(g, s.x, s.y, r, s.C.text); g.beginPath(); g.arc(s.x, s.y, Math.max(0, r), 0, TAU); g.clip(); word(g, 'Read more', s.w / 2, s.h / 2, 18, s.C.bg); } },
+    const on = Math.abs(s.x - s.w / 2) < 48 && Math.abs(s.y - s.h / 2) < 18, r = spring(s, 'r', on ? 34 : 5); word(g, 'Hire me', s.w / 2, s.h / 2, 18, s.C.text);
+    disc(g, s.x, s.y, r, s.C.text); g.beginPath(); g.arc(s.x, s.y, Math.max(0, r), 0, TAU); g.clip(); word(g, 'Hire me', s.w / 2, s.h / 2, 18, s.C.bg); } },
   { name: 'Magnetic', path: across, draw(g, s) {
     const dx = s.x - s.w / 2, dy = s.y - s.h / 2, on = Math.hypot(dx, dy) < 66, x = s.w / 2 + spring(s, 'x', on ? dx * .45 : 0), y = s.h / 2 + spring(s, 'y', on ? dy * .45 : 0);
-    pill(g, x, y, 96, 42, 21, s.C.text); word(g, 'Hover', x, y, 16, s.C.bg); } },
+    pill(g, x, y, 96, 42, 21, s.C.text); word(g, 'Hireme!', x, y, 16, s.C.bg); } },
   { name: 'Snap to button', page: 1, bare: 1, path: across, over(g, s) {
     const b = s.box, x = spring(s, 'x', b ? b.x : s.x, 300, 26), y = spring(s, 'y', b ? b.y : s.y, 300, 26), w = Math.max(4, spring(s, 'w', b ? b.w + 12 : 22, 300, 26)), h = Math.max(4, spring(s, 'h', b ? b.h + 12 : 22, 300, 26));
     g.strokeStyle = s.C.acc; g.lineWidth = 2; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, b ? 9 : 11); g.stroke(); disc(g, s.x, s.y, 3, s.C.acc); }, draw(g, s) {
@@ -118,7 +118,7 @@ export const cursors = [
   { name: 'Tooltip', path: across, draw(g, s) {
     const x = s.w / 2, y = s.h / 2 + 12, on = Math.hypot(s.x - x, s.y - y) < 32; g.save(); g.translate(x, y - 14); g.rotate(on ? Math.sin(s.t * 18) * .14 : 0); g.fillStyle = s.C.text;
     g.beginPath(); g.moveTo(-14, 22); g.quadraticCurveTo(-9, 17, -9, 9); g.arc(0, 8, 9, Math.PI, 0); g.quadraticCurveTo(9, 17, 14, 22); g.fill(); disc(g, 0, 25, 3.6, s.C.text); disc(g, 0, -2, 2.4, s.C.text); g.restore();
-    const k = clamp(spring(s, 'k', +on), 0, 1.1); if (k > .05) { g.globalAlpha = clamp(k); g.translate(x, y - 38 + (1 - k) * 8); g.scale(k, k); pill(g, 0, 0, 104, 28, 5, s.C.acc); word(g, '3 new alerts', 0, 0, 14, s.C.onAcc); } } },
+    const k = clamp(spring(s, 'k', +on), 0, 1.1); if (k > .05) { g.globalAlpha = clamp(k); g.translate(x, y - 38 + (1 - k) * 8); g.scale(k, k); pill(g, 0, 0, 104, 28, 5, s.C.acc); word(g, 'hire me !', 0, 0, 14, s.C.onAcc); } } },
   { name: 'Text ring', page: 1, draw(g, s) { const p = lag(s, 12), str = 'Kaam Garna Ready hai! '; g.translate(p.x + 5, p.y + 8); g.rotate(s.t * .9); for (const c of str) { g.rotate(TAU / str.length); word(g, c, 0, -30, 13, s.C.text); } } },
   { name: 'Click ripple', page: 1, path: presses, draw(g, s) { if (s.click) add(s); bits(g, s, .8, (b, k) => { g.globalAlpha = k; ring(g, 0, 0, (1 - k * k) * 46, s.C.acc, 2.5); ring(g, 0, 0, (1 - k * k) * 28, s.C.acc, 1.5); }); } },
   { name: 'Click burst', page: 1, path: presses, draw(g, s) {
@@ -133,8 +133,8 @@ export const cursors = [
     lattice(s, 22, (x, y) => { const on = x > x0 && x < x1 && y > y0 && y < y1; disc(g, x, y, on ? 4 : 2.4, on ? s.C.acc : s.C.soft); });
     if (s.m.a) { g.fillStyle = s.C.wash; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.strokeStyle = s.C.acc; g.lineWidth = 1; g.strokeRect(x0, y0, x1 - x0, y1 - y0); } } },
   { name: 'Text select', bare: 1, path: (t, w, h) => [w * (.5 - .34 * Math.cos(t * 1.2)), h / 2], draw(g, s) {
-    g.font = '600 24px Instrument, sans-serif'; const w = g.measureText('Select me').width, x = s.w / 2 - w / 2, k = clamp(s.x - x, 0, w); g.fillStyle = s.C.acc; g.fillRect(x, s.h / 2 - 17, k, 34); word(g, 'Select me', s.w / 2, s.h / 2, 24, s.C.text);
-    g.save(); g.beginPath(); g.rect(x, 0, k, s.h); g.clip(); word(g, 'Select me', s.w / 2, s.h / 2, 24, s.C.onAcc); g.restore();
+    g.font = '600 24px Instrument, sans-serif'; const w = g.measureText('Hire me').width, x = s.w / 2 - w / 2, k = clamp(s.x - x, 0, w); g.fillStyle = s.C.acc; g.fillRect(x, s.h / 2 - 17, k, 34); word(g, 'Hire me', s.w / 2, s.h / 2, 24, s.C.text);
+    g.save(); g.beginPath(); g.rect(x, 0, k, s.h); g.clip(); word(g, 'Hire me', s.w / 2, s.h / 2, 24, s.C.onAcc); g.restore();
     g.strokeStyle = s.C.text; g.lineWidth = 1.8; g.beginPath(); for (const d of [-1, 1]) { g.moveTo(s.x - 5, s.y + 19 * d); g.quadraticCurveTo(s.x, s.y + 19 * d, s.x, s.y + 15 * d); g.quadraticCurveTo(s.x, s.y + 19 * d, s.x + 5, s.y + 19 * d); } g.moveTo(s.x, s.y - 15); g.lineTo(s.x, s.y + 15); g.stroke(); } },
   { name: 'Repel dots', page: 1, over(g, s) {
     lattice(s, 17, (x, y, d) => { if (d > 110) return; const f = Math.max(0, 1 - d / 70) ** 2 * 34 / (d || 1); g.globalAlpha = (1 - d / 110) * .9; disc(g, x + (x - s.x) * f, y + (y - s.y) * f, 1.8, s.C.acc); }); }, draw(g, s) { lattice(s, 17, (x, y, d) => { const f = Math.max(0, 1 - d / 52) ** 2 * 26 / (d || 1); disc(g, x + (x - s.x) * f, y + (y - s.y) * f, 2, s.C.text); }); } },
@@ -144,7 +144,7 @@ export const cursors = [
     const nx = spring(s, 'x', clamp((s.x / s.w - .5) * 2, -1, 1), 120, 14), ny = spring(s, 'y', clamp((s.y / s.h - .5) * 2, -1, 1), 120, 14), W = 58, H = 38;
     const at = (x, y, z = 0) => { const X = x * Math.cos(nx * .55) + z * Math.sin(nx * .55), Z = -x * Math.sin(nx * .55) - y * Math.sin(ny * .55) + z, Y = y * Math.cos(ny * .55), k = 190 / (190 - Z); return [s.w / 2 + X * k, s.h / 2 + Y * k]; };
     const face = (o, f) => { g.fillStyle = f; g.strokeStyle = f; g.lineWidth = 9; g.lineJoin = 'round'; g.beginPath(); for (const [x, y] of [[-W, -H], [W, -H], [W, H], [-W, H]]) { const p = at(x, y); g.lineTo(p[0] + o[0], p[1] + o[1]); } g.closePath(); g.fill(); g.stroke(); };
-    face([-nx * 9, 7 - ny * 7], s.C.field); face([0, 0], s.C.text); disc(g, ...at(42, -24, 16), 7, s.C.acc); word(g, 'Card', ...at(-34, 24, 16), 16, s.C.bg); } },
+    face([-nx * 9, 7 - ny * 7], s.C.field); face([0, 0], s.C.text); disc(g, ...at(42, -24, 16), 7, s.C.acc); word(g, 'Hire', ...at(-34, 24, 16), 16, s.C.bg); } },
   { name: 'Rubber band', draw(g, s) {
     const ax = 20, ay = 24, d = Math.hypot(s.x - ax, s.y - ay), mx = spring(s, 'x', (ax + s.x) / 2, 160, 7), my = spring(s, 'y', (ay + s.y) / 2 + Math.max(0, 70 - d * .4), 160, 7);
     g.strokeStyle = s.C.text; g.lineWidth = clamp(4 - d / 60, 1.4, 4); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(mx, my, s.x, s.y); g.stroke(); disc(g, ax, ay, 5.5, s.C.acc); } },

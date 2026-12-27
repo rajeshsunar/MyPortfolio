@@ -19,7 +19,8 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 - `scene.js`, `shapes.js`: the 3D blocks beside the project filter
 - `cursors.js`, `lab.js`: the 36 cursors and the cursor question
 - `ai.js`: the AI chat, job matcher and scroll reveal
-- `theme.js`: the light and dark mode button
+- `opening.js`: the opening, where blocks stack up and flip into your photo. It plays once per visit, so open a new tab to see it again. To turn it off, remove its line from `index.html`
+- `theme.js`: the light and dark mode button, and the ink that spreads from it (`INK` is its time)
 - `dots.js`: the background dots (spacing, size and strength are on the first line of code)
 - `fonts/`, `vendor/`: the font and the 3D library (Three.js)
 - `DESIGN.md`: design rules

@@ -46,6 +46,9 @@ header .btn{min-height:44px;padding:0 16px}
 #liquid{position:absolute;left:-120px;top:-60px;width:calc(100% + 240px);height:calc(100% + 60px);pointer-events:none;visibility:hidden}
 #me.wet #liquid{visibility:visible}#me.wet img{opacity:0;transition:none}
 #me:focus-visible{outline-offset:-3px}
+/* The opening, see opening.js */
+.opening #me{visibility:hidden}
+#build{position:absolute;pointer-events:none;--ink:light-dark(#1c1c1c,#4a4a4a);--mark:var(--acc);--mid:light-dark(#8b8b87,#8f8f8b);--pale:light-dark(#cdcdca,#e8e8e6)}
 .tip{position:absolute;right:0;top:8%;color:var(--soft);font-size:15px}
 /* GitHub and LinkedIn links, in the hero and in Contact */
 .soc{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-decoration:none}
@@ -280,3 +283,8 @@ html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
 #pages{padding:12px 12px 40px}#pages .sheet+.sheet{margin-top:14px}
 .fit:not(.gauge) .sheet{aspect-ratio:auto;font-size:16px;padding:28px 22px 32px}
 .fit:not(.gauge) .top2{flex-wrap:wrap;gap:0 1.5em}}
+
+/* Light and dark change like spreading ink, see theme.js. The page moves as one picture, so cards give up their own names */
+.inking .card{view-transition-name:none!important}
+.inking::view-transition{pointer-events:none}
+.inking::view-transition-old(root),.inking::view-transition-new(root){animation:none;mix-blend-mode:normal}

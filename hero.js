@@ -137,7 +137,7 @@ function frame(now) {
 function wake() { if (!raf && gl && buf.length) raf = requestAnimationFrame(frame); }
 const spot = e => { const r = me.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
-function flow() {
+function flow(landed) {
   me.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse') return;
     const [x, y] = spot(e); stroke = null; base = 0; over = x < W / 2 ? 1 : 2; inside = true; p.x = p.tx = x; p.y = p.ty = y; last = performance.now(); wake();
@@ -156,7 +156,9 @@ function flow() {
     const off = () => { if (flood && !flood.turn) { flood = null; left = 0; } };
     b.addEventListener('pointerenter', on); b.addEventListener('pointerleave', off); b.addEventListener('focus', on); b.addEventListener('blur', off);
   });
-  setTimeout(() => { if (!inside && !flood && scrollY < 200 && base === 0) { over = 1; stroke = { k: 0 }; p.x = p.tx = W * .05; p.y = p.ty = H * .36; last = performance.now(); wake(); } }, 900);
+  // The greeting, soon after the opening has landed him
+  const greet = () => { if (!inside && !flood && scrollY < 200 && base === 0) { over = 1; stroke = { k: 0 }; p.x = p.tx = W * .05; p.y = p.ty = H * .36; last = performance.now(); wake(); } };
+  setTimeout(greet, landed ? 300 : 900);
 }
 function plain() { // no 3D graphics or reduced motion: the pictures simply change
   let n = 0; me.addEventListener('click', () => { n = (n + 1) % 3; me.dataset.show = n; });
@@ -166,7 +168,8 @@ function plain() { // no 3D graphics or reduced motion: the pictures simply chan
 }
 if (calm.matches) plain();
 else {
-  start().then(flow, () => { me.classList.remove('wet'); plain(); });
+  // The liquid is heavy to set up, so it waits for the opening to finish
+  Promise.resolve(self.opening).then(landed => start().then(() => flow(landed), () => { me.classList.remove('wet'); plain(); }));
   cv.addEventListener('webglcontextlost', () => { me.classList.remove('wet'); gl = null; plain(); });
 }
 
