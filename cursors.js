@@ -112,7 +112,7 @@ export const cursors = [
     const x = s.w / 2, y = s.h / 2 + 12, on = Math.hypot(s.x - x, s.y - y) < 32; g.save(); g.translate(x, y - 14); g.rotate(on ? Math.sin(s.t * 18) * .14 : 0); g.fillStyle = s.C.text;
     g.beginPath(); g.moveTo(-14, 22); g.quadraticCurveTo(-9, 17, -9, 9); g.arc(0, 8, 9, Math.PI, 0); g.quadraticCurveTo(9, 17, 14, 22); g.fill(); disc(g, 0, 25, 3.6, s.C.text); disc(g, 0, -2, 2.4, s.C.text); g.restore();
     const k = clamp(spring(s, 'k', +on), 0, 1.1); if (k > .05) { g.globalAlpha = clamp(k); g.translate(x, y - 38 + (1 - k) * 8); g.scale(k, k); pill(g, 0, 0, 104, 28, 5, s.C.acc); word(g, '3 new alerts', 0, 0, 14, s.C.onAcc); } } },
-  { name: 'Text ring', page: 1, draw(g, s) { const p = lag(s, 12), str = 'hello there, hello there, '; g.translate(p.x + 5, p.y + 8); g.rotate(s.t * .9); for (const c of str) { g.rotate(TAU / str.length); word(g, c, 0, -30, 13, s.C.text); } } },
+  { name: 'Text ring', page: 1, draw(g, s) { const p = lag(s, 12), str = 'Kaam Garna Ready hai! '; g.translate(p.x + 5, p.y + 8); g.rotate(s.t * .9); for (const c of str) { g.rotate(TAU / str.length); word(g, c, 0, -30, 13, s.C.text); } } },
   { name: 'Click ripple', page: 1, path: presses, draw(g, s) { if (s.click) add(s); bits(g, s, .8, (b, k) => { g.globalAlpha = k; ring(g, 0, 0, (1 - k * k) * 46, s.C.acc, 2.5); ring(g, 0, 0, (1 - k * k) * 28, s.C.acc, 1.5); }); } },
   { name: 'Click burst', page: 1, path: presses, draw(g, s) {
     if (s.click) for (let i = 0; i < 12; i++) add(s, { a: i * TAU / 12 });
