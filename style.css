@@ -47,6 +47,11 @@ header .btn{min-height:44px;padding:0 16px}
 #me.wet #liquid{visibility:visible}#me.wet img{opacity:0;transition:none}
 #me:focus-visible{outline-offset:-3px}
 .tip{position:absolute;right:0;top:8%;color:var(--soft);font-size:15px}
+/* GitHub and LinkedIn links, in the hero and in Contact */
+.soc{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:500;text-decoration:none}
+.soc svg{flex:none;width:20px;height:20px;fill:currentColor;transition:transform .35s var(--ease)}
+.row.socs{gap:4px 24px;margin-top:-14px}.socs .soc{color:var(--soft);transition:color .2s}
+@media(hover:hover){.socs .soc:hover{color:var(--text)}.soc:hover svg{transform:translateY(-3px) rotate(-8deg)}#contact .soc:hover{text-decoration:underline;text-underline-offset:4px}}
 .words1 .btn{position:relative;overflow:hidden;isolation:isolate;transition:color .25s,border-color .25s,translate .25s var(--ease)}
 .words1 .btn::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,50%);width:480px;height:480px;margin:-240px;border-radius:50%;background:var(--blue);transform:scale(0);transition:transform .5s var(--ease)}
 @media(hover:hover){.words1 .btn:hover{color:#fff;border-color:var(--blue)}.words1 .btn:hover::before{transform:scale(1)}}
