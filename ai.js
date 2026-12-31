@@ -1,11 +1,18 @@
 // AI chat, project matcher and scroll reveal.
-// Both AI tools read only from content.js. Without Claude they fall back to a keyword search.
-import { person, kinds, projects, skills, hobbies, timeline, services, certificates, cv } from './content.js';
+// Both AI tools ask api/chat.js, which knows only content.js. When it is off, busy or used up, they fall back to a keyword search.
+import { person, kinds, projects, designs, designGroups, skills, cv } from './content.js';
 
 const $ = id => document.getElementById(id);
-const facts = JSON.stringify({ person, kinds, projects: projects.map(({ art, ...p }) => p), skills, hobbies, timeline, services, certificates, cv });
-const brief = `You answer visitors' questions on ${person.name}'s portfolio website, referring to ${person.name} by name (never use he or she). Use ONLY the facts below. If the facts don't cover something, say you don't know and suggest using the contact form. Keep answers to 2-4 short sentences, friendly and plain. No markdown.\n\nFACTS:\n${facts}`;
-let sample = null;
+async function server(body) {
+  const r = await fetch('api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+  const v = await r.json().catch(() => ({}));
+  if (!r.ok) throw v; // { error: 'limit' }, 'busy', 'off' and so on
+  return v;
+}
+let on = false; // is the AI available here?
+
+// Design pieces can be found and matched like projects. They open in the gallery
+const works = [...projects, ...designs.map(d => ({ id: d.id, page: 'design.html', kind: 'design', title: d.title, tools: d.tools, short: d.text, did: d.role, problem: designGroups[d.group].name }))];
 
 /* ---------- local fallback: keyword search over content.js ---------- */
 const words = s => (String(s).toLowerCase().match(/[a-z0-9+#.]{2,}/g) || []).map(w => w.replace(/\.+$/, '')).filter(w => !STOP.has(w));
@@ -13,7 +20,7 @@ const STOP = new Set('the and for with you your are was has have this that what 
 const textOf = p => [p.title, p.tools, p.short, p.did, p.problem, kinds[p.kind].name].join(' ');
 function score(q) {
   const qs = new Set(words(q));
-  const proj = projects.map(p => {
+  const proj = works.map(p => {
     const hit = [...new Set(words(textOf(p)))].filter(w => qs.has(w));
     return { p, hit, n: hit.length };
   }).filter(x => x.n).sort((a, b) => b.n - a.n);
@@ -46,15 +53,17 @@ async function ask(q) {
   bubble('me', q);
   const out = bubble('bot', 'Thinking…');
   $('chatin').value = ''; $('chatgo').disabled = true;
-  history.push({ role: 'user', content: history.length ? q : `${brief}\n\nVisitor's question: ${q}` });
+  let a;
   try {
-    if (!sample) throw { code: 'none' };
-    const r = await sample(history, { cache: false, onText: ({ text }) => { out.textContent = text; log.scrollTop = log.scrollHeight; } });
-    out.textContent = r.text; history.push({ role: 'assistant', content: r.text });
+    if (!on) throw {};
+    a = (await server({ question: q, before: history.slice(-4) })).answer;
   } catch (e) {
-    const a = localAnswer(q); out.textContent = a; history.push({ role: 'assistant', content: a });
-    if (e?.code === 'rate_limited') out.textContent += ' (AI is busy, so this is a quick keyword answer.)';
+    a = localAnswer(q);
+    if (e?.error === 'limit') a += ' (You’ve reached the AI limit for this hour, so this is a quick keyword answer.)';
+    else if (on) a += ' (The AI is busy, so this is a quick keyword answer.)';
   }
+  out.textContent = a; log.scrollTop = log.scrollHeight;
+  history.push({ me: true, text: q }, { text: a });
   $('chatgo').disabled = false;
 }
 $('chatform').addEventListener('submit', e => { e.preventDefault(); ask($('chatin').value); });
@@ -67,9 +76,9 @@ function showMatch(list, sk, summary, how) {
   $('msum').textContent = summary;
   const ul = $('mlist'); ul.replaceChildren();
   for (const { id, why } of list) {
-    const p = projects.find(x => x.id === id); if (!p) continue;
+    const p = works.find(x => x.id === id); if (!p) continue;
     const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
-    a.href = '#' + p.id; a.textContent = p.title; s.textContent = why;
+    a.href = (p.page || '') + '#' + p.id; a.textContent = p.title; s.textContent = why;
     li.append(a, s); ul.append(li);
   }
   const box = $('mskills'); box.replaceChildren();
@@ -82,21 +91,22 @@ $('matchform').addEventListener('submit', async e => {
   if (jd.length < 15) { $('mhow').textContent = ''; $('mresult').hidden = false; $('msum').textContent = 'Paste a few lines of the job description first.'; $('mlist').replaceChildren(); $('mskills').replaceChildren(); return; }
   const btn = $('matchgo'); btn.disabled = true; btn.textContent = 'Matching…';
   try {
-    if (!sample) throw 0;
-    const v = await sample.json(`Match this job description to ${person.name}'s portfolio. Use ONLY the facts.\n\nFACTS:\n${facts}\n\nJOB DESCRIPTION:\n${jd.slice(0, 4000)}\n\nReturn JSON: {"summary": "one or two plain sentences on how well the portfolio fits and the main gap, if any", "matches": [{"id": "project id from facts", "why": "one short sentence"}] (best 3 at most), "skills": ["skills from the facts that the job asks for"]}`);
-    showMatch((v.matches || []).slice(0, 3), (v.skills || []).slice(0, 10).map(String), String(v.summary || ''), 'Matched by AI from this portfolio');
+    if (!on) throw 0;
+    const v = await server({ job: jd.slice(0, 4000) });
+    showMatch(v.matches, v.skills, v.summary, 'Matched by AI from this portfolio');
   } catch {
     const { proj, sk } = score(jd);
     showMatch(proj.slice(0, 3).map(x => ({ id: x.p.id, why: 'Shares: ' + x.hit.slice(0, 5).join(', ') })), sk,
-      proj.length ? `${proj.length} of ${projects.length} projects share words with this job.` : 'No close keyword matches. The AI chat or the contact form can help.', 'Keyword match');
+      proj.length ? `${proj.length} of ${works.length} ${designs.length ? 'projects and designs' : 'projects'} share words with this job.` : 'No close keyword matches. The AI chat or the contact form can help.', 'Keyword match');
   }
   btn.disabled = false; btn.textContent = 'Match my work';
 });
 
-/* ---------- Light up AI when Claude is available ---------- */
-self.claude?.use?.('sample').then(s => {
-  sample = s;
-  for (const el of document.querySelectorAll('[data-ai]')) el.textContent = s ? 'AI on' : 'Keyword mode';
+/* ---------- Is the AI on? On a local server there is no api folder at work, so it stays in keyword mode ---------- */
+fetch('api/chat').then(r => r.ok ? r.json() : {}).then(v => {
+  on = v.on === true;
+  for (const el of document.querySelectorAll('[data-ai]')) el.textContent = on ? 'AI on' : 'Keyword mode';
+  for (const el of document.querySelectorAll('[data-ai-note]')) el.hidden = !on;
 }).catch(() => {});
 
 /* ---------- Scroll reveal ---------- */

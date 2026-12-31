@@ -57,7 +57,7 @@ function route(goal, w, box) {
   let i = cost.indexOf(Math.min(...cost)); const xs = []; for (let j = rows - 1; j >= 0; j--) { xs[j] = at(i); i = from[j][i]; }
   const raw = xs.flatMap((x, j) => [x, (x + (xs[j + 1] ?? x)) / 2]), start = path.length; path.push(...raw);
   for (let n = 0; n < 6; n++) { const c = path.slice(); for (let j = start; j < path.length - 1; j++) path[j] = (c[j - 1] + c[j] * 2 + c[j + 1]) / 4; }
-  return [...solid, box($('cells'))];
+  return [...solid, box($('cells')), box($('picks'))]; // no tools over the lab or the design pictures
 }
 // Tools float right beside his way: one at each stop of the line, the rest where the page has free space
 function place(w, wide, lane, solid) {
@@ -146,7 +146,7 @@ function frame(now) {
   const floating = float(dt, x, y, !landed && cut === 'none');
   if (Math.abs(tilt) > .05 || fallen && !landed || rolling || floating) wake();
 }
-function wake() { if (!raf) { if (performance.now() - last > 80) last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
+function wake() { if (!raf && nodes.length) { if (performance.now() - last > 80) last = performance.now() - 16; raf = requestAnimationFrame(frame); } } // nothing moves before the first measure
 
 function hit() {
   landed = true; ground.classList.add('landed');

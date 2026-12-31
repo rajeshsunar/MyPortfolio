@@ -25,6 +25,9 @@ Instrument Sans only. Headings 500 weight, tight tracking. Sizes: 15, 17, 20, 24
 ## Resume
 Not a section: it opens full screen from the Resume button in the menu. Exact A4 sheets of plain white paper with ink text, the same in light and dark mode: thin edge, square corners, one soft shadow. No texture, curls or clips. Real text, sized from the sheet's width. Pages split between entries, never inside one. On phones the paper stays white and the text flows at 16px. The page cursor uses its light colors over paper.
 
+## Graphic design
+A short section on the home page (up to 6 pieces) and a gallery page, `design.html`, grouped by campaign or job. Whole pictures, never cropped, in rows of one height, with square corners and only a title and year below. The work brings the color: the page around it stays ink and white. A piece opens large on the grey ground with what it was for and my part; team work says so. The gallery has no figure, tools or 3D. On the home page the figure falls behind the pictures, never over them.
+
 ## Figure
 - Opening: once per visit, ink, blue and grey blocks stack up from the ground into the shape of the portrait, then flip over into the photo, like the project pictures. About a second and a half, no loading screen, and the words are there from the start. Any scroll, click, tap or key ends it. Not with reduced motion or on shared links.
 - Hero: tagline left, portrait in the middle, introduction and buttons right. Clear liquid follows the mouse and washes the teal photo into an orange one: side view when the mouse enters from the left, front view from the right. It ripples, bends the photo and dries up. Pointing at a button washes the whole portrait. The page cursor hides while the mouse is on the photo.
@@ -47,7 +50,7 @@ Behind everything sits a faint grid of dots that slides away from the pointer or
 Light and dark mode change like ink: the new colors spread from the button with an uneven edge, in under a second. With reduced motion they change at once.
 
 ## Imagery
-Project covers are block pictures on one grid until real screenshots replace them.
+Project covers are block pictures on one grid until real screenshots replace them. Design work is always shown as the real pieces.
 
 ## References
 Studied through published write-ups, not copied: Corentin Bernadou (three-color palette, Swiss layout, sliding menu mask) and Bruno Simon (objects you can bump into).

@@ -1,4 +1,4 @@
-import { kinds, projects, skills, hobbies, timeline, services } from './content.js';
+import { kinds, projects, designs, skills, hobbies, timeline, services } from './content.js';
 import { shapes, blockSvg } from './shapes.js';
 
 const $ = id => document.getElementById(id);
@@ -72,10 +72,12 @@ function route() {
   const p = projects.find(p => p.id === location.hash.slice(1));
   if (!p) { if (box.open) box.close(); return; }
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
+  const links = (p.links || []).map(l => `<a class="btn full" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}<span class="sr"> (opens in a new tab)</span></a>`);
+  if (designs.some(d => d.group === p.gallery)) links.push(`<a class="btn full" href="design.html#${p.gallery}">See the designs</a>`);
   $('detail').innerHTML = `<div class="cover">${blockSvg(p.art)}</div>
     <div class="words"><h2 id="ptitle" tabindex="-1">${esc(p.title)}</h2><p>${kindYear(p)}. Made with ${esc(p.tools)}.</p>
     <h3>The problem</h3><p>${esc(p.problem)}</p><h3>What I did</h3><p>${esc(p.did)}</p><h3>How it turned out</h3><p>${esc(p.result)}</p>
-    ${p.links ? `<div class="row links">${p.links.map(l => `<a class="btn full" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}<span class="sr"> (opens in a new tab)</span></a>`).join('')}</div>` : ''}
+    ${links.length ? `<div class="row links">${links.join('')}</div>` : ''}
     <a class="btn" href="#${next.id}">Next: ${esc(next.title)}</a></div>`;
   if (!box.open) box.showModal();
   box.scrollTop = 0; $('ptitle').focus({ preventScroll: true });

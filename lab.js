@@ -1,4 +1,5 @@
 // Runs the cursor effects: small live demos in the lab, and one of choice over the whole page.
+// design.html has the cursor but no lab, so everything that belongs to the lab checks for it first.
 import { cursors, arrow } from './cursors.js';
 
 const $ = id => document.getElementById(id);
@@ -32,8 +33,9 @@ function paint(cv, s, fx, demo) {
 }
 
 /* The lab */
-$('cells').innerHTML = cursors.map((c, i) => `<li><canvas aria-hidden="true"></canvas>${c.page ? `<button type="button" data-i="${i}" aria-pressed="false"><span>${c.name}</span></button>` : `<p>${c.name}</p>`}</li>`).join('');
-const cells = [...$('cells').children].map((li, i) => {
+const lab = $('lab');
+if (lab) $('cells').innerHTML = cursors.map((c, i) => `<li><canvas aria-hidden="true"></canvas>${c.page ? `<button type="button" data-i="${i}" aria-pressed="false"><span>${c.name}</span></button>` : `<p>${c.name}</p>`}</li>`).join('');
+const cells = [...(lab ? $('cells').children : [])].map((li, i) => {
   const cell = { fx: cursors[i], cv: li.firstChild, s: fresh(), seen: false, ptr: null, go: i * .73 };
   const put = e => { const r = cell.cv.getBoundingClientRect(); cell.ptr = { x: e.clientX - r.left, y: e.clientY - r.top, down: e.buttons > 0 }; run(); };
   const off = () => { cell.ptr = null; };
@@ -62,7 +64,7 @@ const eye = new IntersectionObserver(es => { for (const e of es) cells.find(c =>
 const size = new ResizeObserver(es => { for (const e of es) { const c = cells.find(c => c.cv === e.target); c.s.w = e.contentRect.width; c.s.h = e.contentRect.height; if (!playing) poster(c); } run(); });
 for (const c of cells) { eye.observe(c.cv); size.observe(c.cv); }
 const label = () => { $('play').textContent = playing ? 'Pause demos' : 'Play demos'; };
-$('play').onclick = () => { playing = !playing; label(); run(); }; label();
+if (lab) { $('play').onclick = () => { playing = !playing; label(); run(); }; label(); }
 document.fonts.ready.then(() => { if (!playing) cells.forEach(poster); });
 
 // The small link or button under the pointer, measured every frame because buttons move and pages scroll
@@ -80,16 +82,17 @@ const over = $('trail'), page = fresh(), pt = { x: 0, y: 0, down: false };
 let chosen = null, kept = null, pageRaf = 0, pageLast = 0, until = 0, blue = false, paper = false;
 function choose(i, save) {
   chosen = i; page.m = {}; page.past = []; page.lens = null; lens(null); over.getContext('2d').clearRect(0, 0, over.width, over.height);
-  for (const b of $('cells').querySelectorAll('button')) b.setAttribute('aria-pressed', +b.dataset.i === i);
+  for (const b of document.querySelectorAll('#cells button')) b.setAttribute('aria-pressed', +b.dataset.i === i);
   for (const b of $('few').children) b.setAttribute('aria-pressed', b.dataset.i === String(i));
-  $('plain').disabled = i === null; $('now').textContent = i === null ? 'Normal' : cursors[i].name;
+  $('now').textContent = i === null ? 'Normal' : cursors[i].name;
   document.documentElement.classList.remove('bare');
-  $('using').textContent = i === null ? 'You’re using the normal cursor.' : `You’re using ${cursors[i].name.toLowerCase()}.`;
+  if (lab) $('plain').disabled = i === null;
+  if (lab) $('using').textContent = i === null ? 'You’re using the normal cursor.' : `You’re using ${cursors[i].name.toLowerCase()}.`;
   if (save) kept = i;
   if (save) try { localStorage.setItem('cursor-choice', i === null ? 'none' : cursors[i].name); } catch {}
 }
-$('cells').addEventListener('click', e => { const b = e.target.closest('button'); if (b && mouse.matches) choose(+b.dataset.i === chosen ? null : +b.dataset.i, true); });
-$('plain').onclick = () => choose(null, true);
+lab?.addEventListener('click', e => { const b = e.target.closest('#cells button'); if (b && mouse.matches) choose(+b.dataset.i === chosen ? null : +b.dataset.i, true); });
+if (lab) $('plain').onclick = () => choose(null, true);
 function pageLoop(now) {
   pageRaf = 0;
   const dt = Math.min(.05, Math.max(.001, (now - pageLast) / 1000)); pageLast = now;
@@ -147,20 +150,24 @@ const theme = () => { C = colours(document.body); if (!playing) cells.forEach(po
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
 
-/* Two effects used where they help: magnetic buttons, and a View label beside the cursor on projects */
+/* Two effects used where they help: magnetic buttons, and a View label beside the cursor on projects and design pieces */
 if (mouse.matches && !calm.matches) {
   for (const b of document.querySelectorAll('.words1 .btn,header .btn,#knock,form .btn')) {
     b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), t = b.style.translate.split(' ').map(parseFloat); b.style.translate = `${(e.clientX - r.left + (t[0] || 0) - r.width / 2) * .25}px ${(e.clientY - r.top + (t[1] || 0) - r.height / 2) * .35}px`; });
     b.addEventListener('pointerleave', () => { b.style.translate = ''; });
   }
   const tag = $('view');
-  $('grid').addEventListener('pointermove', e => { tag.classList.toggle('on', !!e.target.closest('.cover')); tag.style.translate = `${e.clientX}px ${e.clientY}px`; });
   const hide = () => tag.classList.remove('on');
-  $('grid').addEventListener('pointerleave', hide); $('grid').addEventListener('click', hide); addEventListener('scroll', hide, { passive: true });
+  for (const el of document.querySelectorAll('#grid,.wall')) {
+    el.addEventListener('pointermove', e => { tag.classList.toggle('on', !!e.target.closest('.cover,.piece img')); tag.style.translate = `${e.clientX}px ${e.clientY}px`; });
+    el.addEventListener('pointerleave', hide); el.addEventListener('click', hide);
+  }
+  addEventListener('scroll', hide, { passive: true });
 }
 
 /* The lab starts folded to one row; the visitor can open all of it */
-const lab = $('lab'), more = document.createElement('button');
+if (lab) {
+const more = document.createElement('button');
 more.id = 'more'; more.type = 'button'; more.className = 'btn'; more.setAttribute('aria-controls', 'cells'); $('cells').after(more);
 function fold(open, jump) {
   lab.classList.toggle('open', open); more.setAttribute('aria-expanded', open);
@@ -171,3 +178,4 @@ function fold(open, jump) {
 more.onclick = () => fold(!lab.classList.contains('open'), true);
 $('all').addEventListener('click', () => fold(true));
 fold(false);
+}

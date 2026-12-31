@@ -30,7 +30,7 @@
 <a class="skip" href="#projects">Skip to projects</a>
 <header>
   <a href="#hero">Rajesh Sunar</a>
-  <nav id="nav" aria-label="Main"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#ai">Ask AI</a><a href="#services">Services</a><a href="#about" class="wide">About</a><a href="#contact">Contact</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#design" hidden>Design</a><a href="#ai">Ask AI</a><a href="#services">Services</a><a href="#about" class="wide">About</a><a href="#contact">Contact</a></nav>
   <button id="change" class="for-mouse" type="button" aria-expanded="false" aria-controls="ask">Cursor: <span id="now">Crosshair</span></button>
   <button id="theme" class="ghost" type="button">Dark mode</button>
   <button class="btn" type="button" data-resume>Resume</button>
@@ -78,6 +78,11 @@
   </div>
   <div id="grid"></div>
 </section>
+<section id="design" hidden>
+  <div class="top"><div><h2>Graphic design</h2><p class="lead">Posters, social media posts, stickers and infographics, made in Canva and Figma.</p></div>
+    <div class="row"><a class="btn" href="design.html">See all design work</a></div></div>
+  <div id="picks" class="wall"></div>
+</section>
 <section id="ai">
   <div class="top"><div><h2>Ask AI about my work</h2><p class="lead">Two tools that read only what’s on this page. <span class="pill" data-ai>Keyword mode</span></p></div></div>
   <div class="aigrid">
@@ -86,7 +91,7 @@
       <p class="hint">Ask anything a recruiter might ask.</p>
       <div id="chips"><button type="button">What has Rajesh done with Python?</button><button type="button">Any cloud or DevOps experience?</button><button type="button">What design work has Rajesh done?</button></div>
       <div id="chatlog" aria-live="polite"><div class="msg bot">Hi! I know Rajesh’s projects, skills and timeline. What would you like to know?</div></div>
-      <form id="chatform"><label class="sr" for="chatin">Your question</label><input id="chatin" placeholder="Type a question" autocomplete="off"><button id="chatgo" class="btn full">Ask</button></form>
+      <form id="chatform"><label class="sr" for="chatin">Your question</label><input id="chatin" placeholder="Type a question" autocomplete="off" maxlength="300"><button id="chatgo" class="btn full">Ask</button></form>
     </div>
     <div class="panel">
       <h3>Match a job to my projects</h3>
@@ -95,6 +100,7 @@
       <div id="mresult" hidden><small id="mhow"></small><p id="msum"></p><ol id="mlist"></ol><div id="mskills"></div></div>
     </div>
   </div>
+  <p class="hint ainote" data-ai-note hidden>Questions and job posts are answered by an AI model hosted by Groq. It can make mistakes, so check anything important with me, and please don’t paste private details.</p>
 </section>
 <section id="lab">
   <div class="top"><div><h2>Cursor lab</h2><p class="lead"><span class="for-mouse">Move over any square and click or drag in it. Choose a name with a dot to use that cursor on the whole site.</span><span class="for-touch">Drag your finger inside any square to take over. On a computer, you can use these on the whole site.</span></p></div>
@@ -139,6 +145,7 @@
 <div id="view" aria-hidden="true"><span>View</span></div>
 <div id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
+<script type="module" src="design.js"></script>
 <script type="module" src="resume.js"></script>
 <script type="module" src="lab.js"></script>
 <script type="module" src="ai.js"></script>

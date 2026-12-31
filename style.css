@@ -222,6 +222,7 @@ header{flex-wrap:wrap;padding-bottom:4px}#nav{order:3;width:calc(100% + 20px);ma
 #matchform{display:grid;gap:12px}#matchform .btn{justify-self:start}
 #ai .btn.full{background:var(--acc);border-color:var(--acc);color:#fff}
 #mresult{display:grid;gap:10px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s var(--ease)}#mresult.in{opacity:1;transform:none}
+.ainote{margin-top:20px;max-width:70ch}
 #mhow{color:var(--acc);font-weight:600;font-size:14px}
 #mlist{list-style:none;display:grid;gap:8px;padding:0;margin:0;counter-reset:m}
 #mlist li{counter-increment:m;display:grid;grid-template-columns:auto 1fr;gap:0 12px;padding:12px 14px;border-radius:8px;background:var(--bg)}
@@ -288,3 +289,24 @@ html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
 .inking .card{view-transition-name:none!important}
 .inking::view-transition{pointer-events:none}
 .inking::view-transition-old(root),.inking::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+/* Graphic design: rows of whole pictures at one height, see design.js. --row is the height a row starts from */
+#design{padding-top:0}
+.wall{--row:300px;position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:36px 24px} /* above the falling figure, so he passes behind the pictures */
+.wall::after{content:"";flex:1000000 1 0} /* keeps the last row from stretching */
+.piece{flex:var(--r) 1 calc(var(--r)*var(--row));max-width:100%;background:var(--bg);text-decoration:none}
+.piece img{display:block;width:100%;height:auto;margin-bottom:12px;background:var(--field)}
+.piece b,.piece small{display:block;font-weight:500;line-height:1.35}.piece small{font-size:15px;color:var(--soft);font-weight:400}
+@media(hover:hover){.piece:hover b{text-decoration:underline;text-underline-offset:4px}}
+/* The gallery page */
+#nav [aria-current=page]{border-radius:6px;background:var(--field)}
+.intro1{padding-bottom:0}
+.group{padding-bottom:0}.group:last-child{padding-bottom:clamp(80px,11vw,160px)}
+#project.gallery{width:min(1360px,calc(100vw - 24px))}
+.gallery #detail{grid-template-columns:minmax(0,1fr) 340px}
+.pics{display:grid;gap:24px;justify-items:center;align-content:center;padding:24px;background:var(--field)}.pics :is(img,video){display:block;height:auto}
+.gallery .words{position:sticky;top:0;align-self:start;padding:72px 28px 28px}.gallery .words h2{font-size:34px}
+@media(max-width:760px){
+.wall{--row:200px;gap:28px 14px}.piece b{font-size:16px}
+#nav:has([href="#design"]:not([hidden]),[aria-current=page]) [href$="#services"]{display:none}
+.gallery #detail{grid-template-columns:minmax(0,1fr)}.pics{padding:68px 12px 12px}.gallery .words{position:static;padding:28px 22px}}

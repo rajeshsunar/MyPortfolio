@@ -16,6 +16,7 @@ export const kinds = {
 };
 
 // year and links are optional. links: buttons in the project view, each with a name and a url.
+// gallery is optional: the design group (see designGroups) that shows the pieces of this project.
 // art: a small block picture. a = ink, b = white, c = blue, a dot is empty.
 export const projects = [
   { id: 'npl-predictor', kind: 'dev', title: 'NPL match predictor', year: '2025', tools: 'Python, pandas, scikit-learn, Streamlit',
@@ -63,13 +64,13 @@ export const projects = [
     did: 'I managed the WordPress site and improved its pages with Divi Builder.',
     result: 'I looked after the site for two years as part of the foundation’s digital team.',
     art: ['......cc......','......cc......','....bbbbbb....','..bbbbbbbbbb..','..babbabbabb..','..aaaaaaaaaa..','bbbbbbbbbbbbbb','babbabbabbabbb','aaaaaaaaaaaaaa'] },
-  { id: 'samaanta-digital', kind: 'design', title: 'Samaanta digital team', year: '2024–now', tools: 'Canva, Figma',
+  { id: 'samaanta-digital', kind: 'design', title: 'Samaanta digital team', year: '2024–now', tools: 'Canva, Figma', gallery: 'one-more-fellow',
     short: 'I lead the team behind Samaanta’s social media, including the One More Fellow campaign.',
     problem: 'Posts from writers, designers and editors need to stay on theme and get approved before they go out.',
     did: 'I coordinate writing, design and video editing, and route finished posts to the board for approval.',
     result: 'The foundation’s social media follows one look and one approval path.',
     art: ['......aa......','...a..aa..a...','.....aaaa.....','.a.aaaaaaaa.a.','...aaaaaaaa...','cccccccccccccc','bbccbbccbbccbb','bbccbbccbbccbb','.b..........b.'] },
-  { id: 'what-after-see', kind: 'design', title: 'What After SEE? deck', year: '2026', tools: 'Canva',
+  { id: 'what-after-see', kind: 'design', title: 'What After SEE? deck', year: '2026', tools: 'Canva', gallery: 'presentations',
     short: 'A career guidance deck on study options and scholarships after SEE.',
     problem: 'Students and parents after SEE often don’t know which paths and scholarships exist.',
     did: 'I designed the deck and facilitated the session for students and parents.',
@@ -81,6 +82,66 @@ export const projects = [
     did: 'As an OLE Nepal fellow I trained students and teachers, and ran hands-on workshops for learners with little or no technical background.',
     result: 'I also helped organise the Yala Mayor’s Cup, an inter-school robotics challenge: challenge ideas, robotics kits, logistics and communication with schools.',
     art: ['.....aaaa.....','....a....a....','..aaaaaaaaaa..','..abbaaaabba..','..abcbaabcba..','..aaaaaaaaaa..','..aa.aaaa.aa..','.....a..a.....','....aa..aa....'] },
+];
+
+// Graphic design work, shown on the home page and in design.html. The groups appear in this order; a group without pieces stays hidden.
+export const designGroups = {
+  'one-more-fellow': { name: 'One More Fellow', line: 'Graphics for Samaanta Foundation’s campaign to fund one more student fellow.' },
+  maakre:            { name: 'Maakre Transport', line: 'Posts for a real client, a transport company in Australia, made as a graphic design assignment.' },
+  infographics:      { name: 'Infographics', line: 'Maps and data made easy to read.' },
+  social:            { name: 'Social media', line: 'Posts and a reel for Samaanta Foundation.' },
+  presentations:     { name: 'Presentations', line: 'Slides for sessions and talks.' },
+  print:             { name: 'Print', line: 'Posters, flyers, standees and stickers.' },
+};
+// While this list is empty, the home page section and its menu link stay hidden. One piece looks like this:
+// { id: 'short-name-for-the-link', group: 'print', title: 'Title', year: '2026', tools: 'Canva', pick: true,
+//   text: 'What it was for.', role: 'What you did, and who else worked on it.',
+//   images: [{ name: 'file-name', size: [1080, 1350], alt: 'What the picture shows' }] },
+// pick: true puts it on the home page (up to 6). year and role are optional. A deck lists several images, the cover first.
+// For a video, add video: 'file.mp4' to its image and put the file in img/design/. The image is then the cover.
+// Every image needs two files: img/design/file-name.webp (large, size is its width and height) and img/design/file-name-s.webp (small, 800px on the long side).
+// An id must be different from the group names above.
+export const designs = [
+  { id: 'hike-for-education', group: 'one-more-fellow', title: 'Hike for Education poster', tools: 'Canva', pick: true,
+    text: 'A poster for Samaanta Foundation’s fundraising hike to Champadevi, with the two routes, the date and a code to book a seat.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'hike-for-education', size: [1080, 1440], alt: 'Poster titled Hike for Education, with a booking code, a route map from Bhundol and Hattiban to Champadevi, and the date 27th Dec' }] },
+  { id: 'hike-stickers', group: 'one-more-fellow', title: 'Hike stickers', tools: 'Canva', pick: true,
+    text: 'A sheet of stickers for the One More Fellow 2026 hike.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'hike-stickers', size: [1383, 1600], alt: 'Nine stickers with hiking boots, mountains and footprints, and lines such as Forward and Upward, Be the Change, and Hiking > Scrolling' }] },
+  { id: 'one-more-fellow-banner', group: 'one-more-fellow', title: 'One More Fellow banner', tools: 'Canva',
+    text: 'A banner asking people to support the One More Fellow 2026 fundraising campaign, with a code for more details.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'one-more-fellow-banner', size: [1600, 1131], alt: 'Banner with a smiling student in a red Samaanta Foundation shirt and the words One More Fellow 2026, Fundraising Campaign 2025' }] },
+  { id: 'maakre-keeps-you-moving', group: 'maakre', title: 'Keeps you moving', tools: 'Canva', pick: true,
+    text: 'A post about delivery from the warehouse to the customer’s door.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'maakre-keeps-you-moving', size: [1080, 1380], alt: 'A red Maakre Transport truck seen from above on a diagonal green road, with the words Keeps you moving' }] },
+  { id: 'maakre-freight-tracking', group: 'maakre', title: 'Where’s your freight?', tools: 'Canva', pick: true,
+    text: 'A post about following a delivery to the minute.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'maakre-freight-tracking', size: [1080, 1380], alt: 'A truck inside a phone screen under a road map of Australia, with the words Where’s your freight right now? We can tell you down to the minute' }] },
+  { id: 'maakre-ten-years', group: 'maakre', title: '10+ years of experience', tools: 'Canva', pick: true,
+    text: 'A post that introduces the company in three numbers.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'maakre-ten-years', size: [1080, 1380], alt: 'A Maakre Transport truck under a blue evening sky, with the words 10+ years of experience, 80+ vehicles and 3+ warehouse' }] },
+  { id: 'nepal-transport-map', group: 'infographics', title: 'Transport corridors in Nepal', tools: 'Figma', pick: true,
+    text: 'A map of how medicinal and aromatic plants travel from the districts to trade hubs, border points and international markets.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'nepal-transport-map', size: [842, 594], alt: 'Map of Nepal with collection districts, provincial hubs, trade hubs and border points joined by road and air routes' }] },
+  { id: 'nepal-standards', group: 'infographics', title: 'International standards in Nepal', tools: 'Figma',
+    text: 'One page on why Nepal’s medicinal and aromatic plant sector struggles to meet international standards, and what would help.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'nepal-standards', size: [594, 842], alt: 'Infographic with six gaps and challenges, each with an icon, and a chain of six ways to improve' }] },
+  { id: 'cohort-15-reel', group: 'social', title: '15th cohort reel', tools: 'Canva',
+    text: 'A one-minute animated map that introduces the new Samaanta fellows, province by province.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'cohort-15-reel', size: [1080, 1350], video: 'cohort-15-reel.mp4', alt: 'Animated map of Nepal with the words Samaanta Foundation welcomes its 15th Cohort' }] },
+  { id: 'journey-from-humla', group: 'social', title: 'Journey from Humla to AUW', tools: 'Canva',
+    text: 'A post that introduces Sonam Tsokid Lama’s story about moving from Humla to study at Asian University for Women.',
+    role: 'I designed it on my own.',
+    images: [{ name: 'journey-from-humla', size: [1080, 1080], alt: 'Post with a smiling student holding a camera, titled Journey From Humla to AUW, Sonam Tsokid Lama' }] },
 ];
 
 // Short list for About, taken from the CV. The name on the left is what visitors see.
