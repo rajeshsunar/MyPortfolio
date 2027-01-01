@@ -1,0 +1,4 @@
+# Never put online, even if they are in the folder
+*.md
+.env*
+design-originals

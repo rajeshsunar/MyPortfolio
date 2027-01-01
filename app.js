@@ -1,5 +1,6 @@
-import { kinds, projects, designs, skills, hobbies, timeline, services } from './content.js';
+import { kinds, projects, designs, skills, proof, hobbies, timeline, services } from './content.js';
 import { shapes, blockSvg } from './shapes.js';
+import { logos, beside } from './logos.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -20,7 +21,21 @@ function marker(list, current) {
   return rest;
 }
 
-/* Projects */
+/* Featured projects */
+const out = l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}<span class="sr"> (opens in a new tab)</span></a>`;
+const cover = ({ img, size, alt, flow, todo }) => img ? `<img src="img/work/${esc(img)}.webp" width="${size[0]}" height="${size[1]}" alt="${esc(alt)}" loading="lazy" decoding="async">`
+  : flow ? `<ol class="flow">${flow.map(f => `<li><b>${esc(f)}</b></li>`).join('')}</ol>` : `<p class="gap">${esc(todo)}</p>`;
+const row = ([k, v]) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+$('featured').innerHTML = projects.filter(p => p.featured).sort((a, b) => !!a.draft - !!b.draft).map(p => `<article class="feat">
+    <div class="shot2">${cover(p.cover)}</div>
+    <div class="info"><p class="cat">${[p.category, p.year].filter(Boolean).map(esc).join(', ')}</p><h3>${esc(p.title)}</h3>
+      ${p.draft ? `<p class="draft">Draft: details to be added</p><p>${esc(p.short)}</p>` : ''}
+      <dl>${[['Problem', !p.draft && p.problem], ['My part', p.did], ['Outcome', p.result], [p.toolsName || 'Built with', p.tools]].map(row).join('')}</dl>
+      <div class="row"><a class="btn full" href="case-study.html?p=${p.id}">Case study<span class="sr">: ${esc(p.title)}</span></a>${(p.links || []).map(out).join('')}</div></div>
+  </article>`).join('');
+
+/* More projects */
+const rest = projects.filter(p => !p.featured);
 // One set of buttons filters the projects and rebuilds the blocks
 $('switch').innerHTML = ['all', ...names].map(k => `<button type="button" data-k="${k}">${k === 'all' ? 'All work' : esc(kinds[k].name)}</button>`).join('');
 const pickMark = marker($('switch'), () => $('switch').querySelector('[aria-pressed=true]'));
@@ -28,8 +43,9 @@ const shape = () => filter === 'all' ? 'dev' : filter;
 const kindYear = p => [kinds[p.kind].name, p.year].filter(Boolean).map(esc).join(', ');
 function drawProjects() {
   for (const b of $('switch').children) b.setAttribute('aria-pressed', b.dataset.k === filter);
+  $('todesign').hidden = filter !== 'design' || !designs.length;
   pickMark(); $('say').textContent = filter === 'all' ? 'Pick a kind of work and the blocks rebuild.' : kinds[filter].line;
-  $('grid').innerHTML = projects.filter(p => filter === 'all' || p.kind === filter).map(p => `
+  $('grid').innerHTML = rest.filter(p => filter === 'all' || p.kind === filter).map(p => `
     <a class="card" href="#${p.id}" style="view-transition-name:p-${p.id}">
       <span class="cover">${blockSvg(p.art)}</span>
       <b>${esc(p.title)}</b><small>${kindYear(p)}</small><span>${esc(p.short)}</span>
@@ -73,9 +89,10 @@ function route() {
   if (!p) { if (box.open) box.close(); return; }
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   const links = (p.links || []).map(l => `<a class="btn full" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}<span class="sr"> (opens in a new tab)</span></a>`);
-  if (designs.some(d => d.group === p.gallery)) links.push(`<a class="btn full" href="design.html#${p.gallery}">See the designs</a>`);
+  if (p.study) links.unshift(`<a class="btn full" href="case-study.html?p=${p.id}">Read the case study</a>`);
+  if (designs.some(d => d.id === p.gallery)) links.push(`<a class="btn full" href="#design-${p.gallery}">See the designs</a>`);
   $('detail').innerHTML = `<div class="cover">${blockSvg(p.art)}</div>
-    <div class="words"><h2 id="ptitle" tabindex="-1">${esc(p.title)}</h2><p>${kindYear(p)}. Made with ${esc(p.tools)}.</p>
+    <div class="words"><h2 id="ptitle" tabindex="-1">${esc(p.title)}</h2>${beside(`<p>${kindYear(p)}.${p.tools ? ` ${p.toolsName ? esc(p.toolsName) + ':' : 'Made with'} ${esc(p.tools)}.` : ''}</p>`, logos(p.org, [p.title, p.problem, p.did, p.result].join(' '), true))}
     <h3>The problem</h3><p>${esc(p.problem)}</p><h3>What I did</h3><p>${esc(p.did)}</p><h3>How it turned out</h3><p>${esc(p.result)}</p>
     ${links.length ? `<div class="row links">${links.join('')}</div>` : ''}
     <a class="btn" href="#${next.id}">Next: ${esc(next.title)}</a></div>`;
@@ -86,9 +103,32 @@ box.addEventListener('close', () => { if (projects.some(p => '#' + p.id === loca
 box.addEventListener('click', e => { if (e.target === box || e.target.closest('#shut')) box.close(); });
 addEventListener('hashchange', route); route();
 
-/* About */
-$('skills').innerHTML = Object.entries({ ...skills, Hobbies: hobbies }).filter(([, list]) => list.length).map(([name, list]) => `<div><dt>${esc(name)}</dt><dd>${list.map(esc).join(', ')}</dd></div>`).join('');
-$('time').innerHTML = timeline.map(t => `<li><b>${esc(t.year)}</b><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p></div></li>`).join('');
+/* Skills */
+const LEVELS = [['used', 'Used in projects and jobs'], ['basic', 'From courses, or the basics'], ['learning', 'Learning now']];
+// A skill with proof is a button that lists where it was used. Without proof it is a plain tag
+const shown = t => (proof[t] || []).map(([id, why]) => ({ why, p: projects.find(p => p.id === id && !p.draft), d: designs.find(d => d.id === id) })).filter(x => x.p || x.d);
+const tag = t => { const n = shown(t).length; return `<li>${n ? `<button type="button" class="tag" popovertarget="proof" data-skill="${esc(t)}">${esc(t)}<small aria-hidden="true">${n}</small><span class="sr">, shown in ${n} ${n > 1 ? 'projects' : 'project'}</span></button>` : `<span class="tag">${esc(t)}</span>`}</li>`; };
+$('skillset').innerHTML = Object.entries(skills).map(([name, g]) => `<div class="skill"><h3>${esc(name)}</h3><dl>${LEVELS.filter(([k]) => g[k]?.length).map(([k, label]) => `<div class="${k}"><dt>${label}</dt><dd><ul>${g[k].map(tag).join('')}</ul></dd></div>`).join('')}</dl></div>`).join('');
+
+const note = $('proof'); let from;
+$('skillset').addEventListener('click', e => { // fills the list just before the browser opens it
+  const b = e.target.closest('button'); if (!b) return;
+  if (b !== from && note.matches(':popover-open')) note.hidePopover(); // another skill: the browser then opens it again here
+  from = b;
+  note.innerHTML = `<p id="proofname"><b>${esc(b.dataset.skill)}</b></p><ul>${shown(b.dataset.skill).map(({ why, p, d }) => `<li><a href="${d ? `#design-${d.id}` : p.study ? `case-study.html?p=${p.id}` : `#${p.id}`}">${esc((p || d).title)}</a><span>${esc(why)}</span></li>`).join('')}</ul>`;
+});
+note.addEventListener('toggle', e => {
+  const open = e.newState === 'open'; note.classList.toggle('on', open); if (!open) return;
+  const r = from.getBoundingClientRect(), w = note.offsetWidth, h = note.offsetHeight, above = r.bottom + h + 20 > innerHeight && r.top - h - 8 > 64;
+  note.style.left = Math.max(12, Math.min(r.left, document.documentElement.clientWidth - w - 12)) + scrollX + 'px'; note.style.top = (above ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
+  const over = r.bottom + h + 20 - innerHeight; if (!above && over > 0) scrollBy(0, Math.min(over, r.top - 72)); // a long list on a short screen
+});
+note.addEventListener('click', e => { if (e.target.closest('a')) note.hidePopover(); });
+addEventListener('scroll', () => { if (note.classList.contains('on')) { const r = from.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight) note.hidePopover(); } }, { passive: true });
+
+/* About and experience */
+if (hobbies.length) { $('hobbies').textContent = `Outside of work: ${hobbies.join(', ')}.`; $('hobbies').hidden = false; }
+$('time').innerHTML = timeline.map(t => `<li>${beside(`<b>${esc(t.year)}</b>`, logos(t.org, t.title + ' ' + t.text))}<div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p>${t.study ? `<a href="case-study.html?p=${t.study}">Read the case study<span class="sr">: ${esc(t.title)}</span></a>` : ''}</div></li>`).join('');
 /* Services */
 $('jobs').innerHTML = services.map((s, i) => `<details name="job"${i ? '' : ' open'}><summary>${esc(s.title)}</summary><p>${esc(s.text)}</p><p>${esc(s.get)}</p></details>`).join('');
 
@@ -108,18 +148,19 @@ $('form').addEventListener('submit', async e => {
   const bad = Object.keys(checks).filter(id => !check(id));
   if (bad.length) { $('sent').textContent = ''; return $(bad[0]).focus(); }
   button.disabled = true;
-  $('sent').textContent = 'Sending...';
+  button.textContent = 'Sending…'; $('sent').textContent = '';
   try {
     const res = await fetch(SEND_TO, {
-      method: 'POST',
+      method: 'POST', signal: AbortSignal.timeout(20000),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ name: $('name').value, email: $('email').value, message: $('message').value })
     });
-    if (!res.ok) throw new Error(res.status);
+    if (!res.ok) throw new Error(res.status === 429 ? 'Too many messages were sent just now. Please wait a minute.' : 'Sorry, that didn’t send.');
     form.reset();
     $('sent').textContent = 'Thanks! Your message was sent. I’ll reply by email.';
-  } catch {
-    $('sent').textContent = 'Sorry, that didn’t send. Please try again or message me on LinkedIn.';
+  } catch (err) {
+    const why = navigator.onLine === false ? 'You seem to be offline.' : err.name === 'TimeoutError' ? 'That took too long, so I can’t tell if it was sent.' : err.name === 'Error' ? err.message : 'Sorry, that didn’t send.';
+    $('sent').textContent = `${why} Your text is still here, so you can try again or message me on LinkedIn.`;
   }
-  button.disabled = false;
+  button.disabled = false; button.textContent = 'Send message';
 });

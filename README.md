@@ -1,4 +1,6 @@
-# Portfolio
+# Rajesh Sunar, portfolio
+
+Live at https://myportfolio-hazel-two-94.vercel.app/. Plain HTML, CSS and JavaScript modules: no framework, no build step.
 
 Open it: browsers block this site if you double-click index.html, so run it through a small local server.
 
@@ -6,9 +8,15 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 - VS Code: install the "Live Server" extension, right-click `index.html`, choose "Open with Live Server".
 
 ## Files
-- `content.js`: your projects, skills, timeline, services, `hobbies` and the full resume text (`cv`). Edit this first. A project's `year` and `links` are optional
-- `design.html`, `design.js`: the graphic design gallery, and the Graphic design section on the home page. Both come from `designs` in `content.js`, and the section stays hidden while that list is empty. The comment above the list shows how to add a piece
-- `img/design/`: two WebP files per picture, `name.webp` (up to 1600px on the long side, never enlarged) and `name-s.webp` (800px). A video also has its `.mp4` file here
+- `content.js`: your projects, skills, timeline, services, `hobbies` and the full resume text (`cv`). Edit this first. The comments above each list explain it. `featured: true` puts a project in the large list, `draft: true` marks one that still has gaps
+- `cases.js`, `case-study.html`, `case-study.js`: the case studies, opened as `case-study.html?p=the-project-id`. A `todo` list shows as a clearly marked gap. To finish one, replace each `todo` with `text`, `list`, `rows` or `table`, remove `draft: true` in `content.js`, give it a `cover`, and add its address to `sitemap.xml`
+- `img/work/`: project pictures (WebP, up to 1300px wide)
+- `playground.html`: the 36 cursor experiments. The cursor chosen there is used on every page
+- `menu.js`: the menu button on small screens
+- `design.js`: the Graphic design section, its full view with zoom, and the sticker board. The work itself is `designs` in `content.js`, see "Graphic design" below. The sticker names and places are the list at the top of `design.js`
+- `logos.js`: draws the logo tiles. `img/logos/` has the files, see "Logos" below
+- `design.html`: only forwards an old address to the section
+- `img/design/`: two WebP files per picture, `name.webp` (up to 2000px on the long side, never enlarged) and `name-s.webp` (up to 900px), the stickers, and the reel with its cover
 - `design-originals/`: put your original designs here. Git ignores this folder, so it is never uploaded
 - `resume.js`: the full-screen resume reader behind the Resume button, built from `cv`
 - `resume/Rajesh-Sunar-Resume.pdf`: the file behind "Download PDF". To change it, replace it with the same name, and update `cv` so both say the same
@@ -20,8 +28,9 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 - `tools.js`: the floating tool icons (shapes from Simple Icons, free to use)
 - `img/`: the pictures of you. To swap one, keep the same file name, size and transparent background
 - `scene.js`, `shapes.js`: the 3D blocks beside the project filter
-- `cursors.js`, `lab.js`: the 36 cursors and the cursor question
+- `cursors.js`, `lab.js`: the 36 cursors, their demos and the page cursor
 - `ai.js`: the AI chat, job matcher and scroll reveal
+- `answers.js`: the built-in answers and the skill list with the match score. Used when the AI is off or busy
 - `api/chat.js`: the AI itself. It runs on Vercel and asks Groq, using only the facts in `content.js`. The voice, the reply to unrelated questions, the models and the limit per visitor are at the top
 - `package.json`: tells Vercel that the files are JS modules. There is nothing to install
 - `opening.js`: the opening, where blocks stack up and flip into your photo. It plays once per visit, so open a new tab to see it again. To turn it off, remove its line from `index.html`
@@ -29,10 +38,29 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 - `dots.js`: the background dots (spacing, size and strength are on the first line of code)
 - `fonts/`, `vendor/`: the font and the 3D library (Three.js)
 - `DESIGN.md`: design rules
+- `404.html`, `robots.txt`, `sitemap.xml`: for wrong links and search engines
+- `.vercelignore`: files that stay off the live site
+
+## Graphic design
+`designs` in `content.js` has four groups, and each group has `pieces`. The first piece is the large picture.
+- Add a piece: blur any QR code, save `img/design/name.webp` and `img/design/name-s.webp`, then add a line to `pieces` with `file: 'name'`, the `size` of the large file, a `type` (the caption) and an `alt` text that says what the picture shows.
+- Hide a piece: add `hidden: true` to its line. It disappears from the page, the full view and the AI. Its files stay in `img/design/`, so delete them too if nobody should be able to open them.
+- Replace a piece: save the new pictures under the same two names and update `size` and `alt`.
+- A group opens with its own link, for example `#design-maakre`.
+
+## Proof behind a skill
+`proof` in `content.js` links a skill to projects and design groups. A skill with proof gets a small number and opens a list. Write the name exactly as in `skills`, then `[id, 'what it shows']` for each. Remove the line and the skill is a plain tag again.
+
+## Logos
+`orgs` in `content.js` is the list of logos. Timeline entries, projects and design groups point to it with `org: ['id']`, at most two each.
+- Add a logo: trim the empty space around it and save it in `img/logos/` as WebP with a transparent background, about 400px on the long side (at least 220px wide for a wide logo, or it looks blurry). An SVG is fine too, without scripts or outside links in it. Then add a line to `orgs` with `id`, `name`, `logo`, `width` and `height`.
+- Change a logo: replace the file and update `width` and `height`.
+- Remove a logo: delete its line in `orgs`. The name in the text stays, and no empty tile is left.
+- `url` is optional. With it, the logo links to the website, in the full views only.
 
 ## AI chat
 1. Make a free key at https://console.groq.com. Never put it in the code or on GitHub.
 2. In Vercel: Settings, Environment Variables, add `GROQ_API_KEY`. Then deploy again, because only new deployments can read it.
-3. The Ask AI section says "AI on" when it works. On your computer, or when the free limit is used up, it uses the keyword search and says "Keyword mode" or that the AI is busy.
+3. The Ask AI section says "AI on" when it works. On your computer, or when the free limit is used up, it uses the built-in answers and says "Basic mode, no AI" or that the AI is busy.
 
 If the AI never answers, open the project in Vercel and look under Logs for lines that start with "Groq".

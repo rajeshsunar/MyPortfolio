@@ -1,5 +1,5 @@
-// Runs the cursor effects: small live demos in the lab, and one of choice over the whole page.
-// design.html has the cursor but no lab, so everything that belongs to the lab checks for it first.
+// Runs the cursor effects: small live demos on playground.html, and one of choice over every page.
+// Only the playground has the lab, so everything that belongs to it checks for it first.
 import { cursors, arrow } from './cursors.js';
 
 const $ = id => document.getElementById(id);
@@ -79,16 +79,13 @@ function lens(o) {
 
 /* One effect over the whole page. The real pointer hides only for effects that replace it. */
 const over = $('trail'), page = fresh(), pt = { x: 0, y: 0, down: false };
-let chosen = null, kept = null, pageRaf = 0, pageLast = 0, until = 0, blue = false, paper = false;
+let chosen = null, pageRaf = 0, pageLast = 0, until = 0, blue = false, paper = false;
 function choose(i, save) {
   chosen = i; page.m = {}; page.past = []; page.lens = null; lens(null); over.getContext('2d').clearRect(0, 0, over.width, over.height);
   for (const b of document.querySelectorAll('#cells button')) b.setAttribute('aria-pressed', +b.dataset.i === i);
-  for (const b of $('few').children) b.setAttribute('aria-pressed', b.dataset.i === String(i));
-  $('now').textContent = i === null ? 'Normal' : cursors[i].name;
   document.documentElement.classList.remove('bare');
   if (lab) $('plain').disabled = i === null;
   if (lab) $('using').textContent = i === null ? 'You’re using the normal cursor.' : `You’re using ${cursors[i].name.toLowerCase()}.`;
-  if (save) kept = i;
   if (save) try { localStorage.setItem('cursor-choice', i === null ? 'none' : cursors[i].name); } catch {}
 }
 lab?.addEventListener('click', e => { const b = e.target.closest('#cells button'); if (b && mouse.matches) choose(+b.dataset.i === chosen ? null : +b.dataset.i, true); });
@@ -108,7 +105,7 @@ const track = e => {
   const demo = !!e.target.closest?.('#cells canvas,#me');
   over.style.opacity = +!demo; page.el = e.target.closest?.('a,button,summary,label'); page.hot = !!page.el;
   document.documentElement.classList.toggle('bare', !!cursors[chosen].bare && !demo);
-  blue = !!e.target.closest?.('#contact,footer'); paper = !!e.target.closest?.('.sheet'); pt.x = e.clientX; pt.y = e.clientY; pt.down = e.buttons > 0; wakePage();
+  blue = !!e.target.closest?.('#contact,footer'); paper = !!e.target.closest?.('.sheet,#sheet9'); pt.x = e.clientX; pt.y = e.clientY; pt.down = e.buttons > 0; wakePage();
 };
 for (const n of ['pointermove', 'pointerdown', 'pointerup']) addEventListener(n, track, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { over.style.opacity = 0; });
@@ -116,39 +113,25 @@ addEventListener('scroll', () => { if (page.el && chosen !== null) wakePage(); }
 new ResizeObserver(() => { page.w = over.clientWidth; page.h = over.clientHeight; }).observe(over);
 // An open project or the resume sits in the browser's top layer, so the effect joins it and goes back on top each time
 const raise = () => { try { if (over.matches(':popover-open')) over.hidePopover(); over.showPopover(); } catch {} };
-for (const id of ['project', 'reader']) new MutationObserver(raise).observe($(id), { attributes: true, attributeFilter: ['open'] });
+for (const box of document.querySelectorAll('dialog')) new MutationObserver(raise).observe(box, { attributes: true, attributeFilter: ['open'] });
+$('proof')?.addEventListener('toggle', e => { if (e.newState === 'open') raise(); }); // the same for the list behind a skill
 raise();
 
-/* The question: a small card under the menu. Pointing at a name tries it, clicking keeps it. */
-const few = ['Crosshair', 'Dot and ring', 'Pixel trail', 'Comet tail', 'Gooey follow', 'Ink brush', 'Sparkles', 'Text ring'].map(n => cursors.findIndex(c => c.name === n));
-$('few').innerHTML = [...few, null].map(i => `<button type="button" data-i="${i}">${i === null ? 'Normal cursor' : cursors[i].name}</button>`).join('');
-const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const saved = read('cursor-choice'), start = cursors.findIndex(c => c.page && c.name === (saved || (calm.matches ? '' : 'Crosshair')));
+/* The cursor kept from the last visit, or Line trail. It is changed or turned off on the playground */
+let saved; try { saved = localStorage.getItem('cursor-choice'); } catch {}
+const start = cursors.findIndex(c => c.page && c.name === (saved || (calm.matches ? '' : 'Line trail')));
 choose(start < 0 ? null : start);
-kept = chosen; let closing;
-const pick = b => b.dataset.i === 'null' ? null : +b.dataset.i;
-function ask(open) {
-  clearTimeout(closing); $('ask').classList.toggle('on', open); $('ask').inert = !open; $('change').setAttribute('aria-expanded', open);
-  if (!open) { if (chosen !== kept) choose(kept); try { localStorage.setItem('cursor-asked', '1'); } catch {} } else kept = chosen;
-}
-$('change').onclick = () => ask(!$('ask').classList.contains('on'));
-$('few').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && pick(b) !== chosen) choose(pick(b)); });
-$('few').addEventListener('pointerleave', () => { if (chosen !== kept) choose(kept); });
-$('few').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kept = pick(b); choose(kept, true); ask(false); } });
-$('all').onclick = $('noask').onclick = () => ask(false);
-$('ask').addEventListener('pointerenter', () => clearTimeout(closing));
-$('ask').addEventListener('focusin', () => clearTimeout(closing));
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('ask').classList.contains('on')) { const back = $('ask').contains(document.activeElement); ask(false); if (back) $('change').focus(); } });
-addEventListener('pointerdown', e => { if ($('ask').classList.contains('on') && !e.target.closest('#ask,#change')) ask(false); });
-// Ask once, a moment after the visitor starts moving, and leave quietly if ignored
-if (mouse.matches && !saved && !read('cursor-asked')) addEventListener('pointermove', () => setTimeout(() => {
-  if ($('project').open || $('ask').classList.contains('on') || read('cursor-choice')) return;
-  ask(true); closing = setTimeout(() => ask(false), 12000);
-}, 2500), { once: true });
 
 const theme = () => { C = colours(document.body); if (!playing) cells.forEach(poster); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
+
+/* Blue ink spreads over a skill from where the mouse comes in, like on the hero buttons */
+document.getElementById('skillset')?.addEventListener('pointerover', e => {
+  const li = e.target.closest('.tag'); if (!li || li.contains(e.relatedTarget)) return;
+  const r = li.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  li.style.setProperty('--x', x + 'px'); li.style.setProperty('--y', y + 'px'); li.style.setProperty('--reach', Math.ceil(Math.hypot(Math.max(x, r.width - x), r.height)) + 4 + 'px'); // just far enough to fill this tag
+});
 
 /* Two effects used where they help: magnetic buttons, and a View label beside the cursor on projects and design pieces */
 if (mouse.matches && !calm.matches) {
@@ -158,24 +141,9 @@ if (mouse.matches && !calm.matches) {
   }
   const tag = $('view');
   const hide = () => tag.classList.remove('on');
-  for (const el of document.querySelectorAll('#grid,.wall')) {
-    el.addEventListener('pointermove', e => { tag.classList.toggle('on', !!e.target.closest('.cover,.piece img')); tag.style.translate = `${e.clientX}px ${e.clientY}px`; });
+  for (const el of document.querySelectorAll('#grid,#dgroups')) {
+    el.addEventListener('pointermove', e => { tag.classList.toggle('on', !!e.target.closest('.cover,.look')); tag.style.translate = `${e.clientX}px ${e.clientY}px`; });
     el.addEventListener('pointerleave', hide); el.addEventListener('click', hide);
   }
   addEventListener('scroll', hide, { passive: true });
-}
-
-/* The lab starts folded to one row; the visitor can open all of it */
-if (lab) {
-const more = document.createElement('button');
-more.id = 'more'; more.type = 'button'; more.className = 'btn'; more.setAttribute('aria-controls', 'cells'); $('cells').after(more);
-function fold(open, jump) {
-  lab.classList.toggle('open', open); more.setAttribute('aria-expanded', open);
-  more.textContent = open ? 'Show fewer cursors' : `Show all ${cursors.length} cursors`;
-  if (!open && jump) lab.scrollIntoView({ block: 'start', behavior: 'instant' });
-  run();
-}
-more.onclick = () => fold(!lab.classList.contains('open'), true);
-$('all').addEventListener('click', () => fold(true));
-fold(false);
 }

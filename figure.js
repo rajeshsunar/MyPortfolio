@@ -29,7 +29,7 @@ function measure() {
   // Everywhere else: look for the way down that stays clear of text and cards. Small screens have no room, so he passes behind.
   const goal = Math.ceil(H / STEP) + 1;
   const solid = wide ? route(goal, w, box) : []; while (path.length < goal) path.push(wide ? path.at(-1) : gx);
-  hidden = wide ? [box($('cells'))].map(b => [b.t, b.b]) : [[E, box(ground).t]];
+  hidden = wide ? [] : [[E, box(ground).t]];
   cards = wide ? [...document.querySelectorAll('.card')].map(el => ({ el, ...box(el), side: box(el).l < w / 2 ? -1 : 1 })) : [];
   place(w, wide, lane, solid);
   was = null; wake();
@@ -38,8 +38,8 @@ function route(goal, w, box) {
   const text = el => { const g = document.createRange(); g.selectNodeContents(el); const r = g.getBoundingClientRect(), m = main.getBoundingClientRect(), t = drop.getBoundingClientRect().top; return { l: r.left - m.left, r: r.right - m.left, t: r.top - t, b: r.bottom - t }; };
   const solid = [];
   for (const s of document.querySelectorAll('#experience ~ section')) {
-    s.querySelectorAll('h2,p,dl,ul:not(#cells),#switch,.row').forEach(el => { if (!el.closest('.card,.panel,form,#jobs,#cells') && el.textContent.trim()) solid.push({ ...text(el), k: 1 }); });
-    s.querySelectorAll('.card,.panel,#jobs,form,#knock').forEach(el => { if (!el.parentElement.closest('.panel')) solid.push({ ...box(el), k: 1 }); });
+    s.querySelectorAll('h2,p,dl,ul,#switch,.row').forEach(el => { if (!el.closest('.card,.panel,form,#jobs,.feat,.skill,.dtext,.stickers') && el.textContent.trim()) solid.push({ ...text(el), k: 1 }); });
+    s.querySelectorAll('.card,.panel,#jobs,form,#knock,.feat>*,.skill,.dtext,.stickers').forEach(el => { if (!el.parentElement.closest('.panel')) solid.push({ ...box(el), k: 1 }); });
   }
   solid.push({ ...box($('slot')), k: .12 }); // brushing past the 3D blocks is fine
   const first = path.length, rows = Math.ceil((goal - first) / 2), lo = f / 2 + 12, hi = w - f / 2 - 12, N = Math.ceil((hi - lo) / 9), move = (hi - lo) / (N - 1), at = i => mix(lo, hi, i / (N - 1)), half = f / 2 + 6;
@@ -57,7 +57,7 @@ function route(goal, w, box) {
   let i = cost.indexOf(Math.min(...cost)); const xs = []; for (let j = rows - 1; j >= 0; j--) { xs[j] = at(i); i = from[j][i]; }
   const raw = xs.flatMap((x, j) => [x, (x + (xs[j + 1] ?? x)) / 2]), start = path.length; path.push(...raw);
   for (let n = 0; n < 6; n++) { const c = path.slice(); for (let j = start; j < path.length - 1; j++) path[j] = (c[j - 1] + c[j] * 2 + c[j + 1]) / 4; }
-  return [...solid, box($('cells')), box($('picks'))]; // no tools over the lab or the design pictures
+  return solid;
 }
 // Tools float right beside his way: one at each stop of the line, the rest where the page has free space
 function place(w, wide, lane, solid) {
@@ -117,7 +117,7 @@ function frame(now) {
   const top = track.getBoundingClientRect().top, floor = H - f / 2, seen = top + H; // seen: where the ground is on screen
   const held = fig.getBoundingClientRect().top - top + f / 2; // position: sticky keeps him mid-screen, so scrolling never shakes him
   let y0 = held;
-  const z = hidden.at(-1); if (innerWidth <= 900 && y0 > z[0] + f / 2) y0 = clamp(y0, z[1] - f / 2, floor); // waits just above the ground strip
+  const z = hidden.at(-1); if (z && y0 > z[0] + f / 2) y0 = clamp(y0, z[1] - f / 2, floor); // waits just above the ground strip
   // Close to the end he lets go and drops
   const go = landed ? seen < innerHeight + 24 : seen < innerHeight - 4;
   if (go) { speed += 2600 * dt; fallen = Math.min(floor - y0, fallen + speed * dt); }
@@ -139,7 +139,7 @@ function frame(now) {
   const lean = clamp((xAt(y + 40) - xAt(y - 40)) / 80, -1, 1) * -14;
   who.style.transform = `translate(${x - f / 2}px,${y - held}px)`;
   body.style.transform = `rotate(${Math.sin(y / 170) * 6 * (1 - k) + lean * (1 - k) + tilt * (1 - k)}deg)`;
-  // Behind the cursor board (and on phones behind the sections between the line and the ground)
+  // On phones he goes behind the sections between the line and the ground
   let cut = 'none';
   for (const [a, b] of hidden) { const t = y - f / 2, e = y + f / 2; if (e <= a || t >= b) continue; cut = t < a && (e < b || a - t > e - b) ? `inset(-30% -30% ${e - a}px)` : e > b ? `inset(${b - t}px -30% -30%)` : 'inset(100%)'; }
   who.style.clipPath = cut;
@@ -174,6 +174,7 @@ if (calm.matches) { // nothing falls: a straight, finished line, and the last pi
     E = drop.offsetHeight; nodes = entries.map(() => ({ x })); path = Array(Math.floor(E / STEP) + 1).fill(x); drawLine(m.width); $('cut').setAttribute('height', E);
   }).observe(drop);
 } else {
+  document.documentElement.classList.add('falling'); // logos rest in grey, and an entry he has reached (.on) shows its colours
   $('tools').innerHTML = tools.map(([, d]) => `<b><span><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span></b>`).join('');
   bits = [...$('tools').children].map(el => ({ el, x: 0, y: 0, r: 0, vx: 0, vy: 0, spin: 0, home: null }));
   // The mouse can push the tools too, and calls the board along the ground

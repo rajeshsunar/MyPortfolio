@@ -1,4 +1,4 @@
-// Block pictures for the four kinds of work: a = ink, b = white, c = blue.
+// Block pictures for the kinds of work: a = ink, b = white, c = blue.
 const code = () => {
   const rows = [];
   for (let r = 0; r < 9; r++) {
@@ -25,6 +25,7 @@ export const shapes = {
   dev: code(),
   design: pencil(),
   learning: ['..bbbbbb..bbbbbb..', 'abbbbbbbbbbbbbbbba', 'abbccccbaabccccbba', 'abbbbbbbaabbbbbbba', 'abbccccbaabccccbba', 'abbbbbbbaabbbbbbba', 'abbcccbbaabcccbbba', 'abbbbbbbaabbbbbbba', 'aaaaaaabaabaaaaaaa', '.......aaaa.......'],
+  qa: ['...............cc.','..............ccc.','.............ccc..','............ccc...','.aa........ccc....','.aaa......ccc.....','..aaa....ccc......','...aaa..ccc.......','....aaaccc........','.....aacc.........'],
   client: ['.....bbbbbb.....','.....b....b.....','aaaaaaaaaaaaaaaa','aaaaaaaaaaaaaaaa','aaaaaaaaaaaaaaaa','aaaaaaaccaaaaaaa','bbbbbbbccbbbbbbb','aaaaaaaaaaaaaaaa','aaaaaaaaaaaaaaaa','aaaaaaaaaaaaaaaa'],
 };
 // Each letter is a CSS colour variable, so light and dark themes both work.

@@ -1,6 +1,7 @@
 // AI chat, project matcher and scroll reveal.
-// Both AI tools ask api/chat.js, which knows only content.js. When it is off, busy or used up, they fall back to a keyword search.
-import { person, kinds, projects, designs, designGroups, skills, cv } from './content.js';
+// Both AI tools ask api/chat.js, which knows only content.js. When it is off, busy or used up, answers.js takes over with simple rules.
+import { projects, designs } from './content.js';
+import { answer, matchJob } from './answers.js';
 
 const $ = id => document.getElementById(id);
 async function server(body) {
@@ -11,22 +12,7 @@ async function server(body) {
 }
 let on = false; // is the AI available here?
 
-// Design pieces can be found and matched like projects. They open in the gallery
-const works = [...projects, ...designs.map(d => ({ id: d.id, page: 'design.html', kind: 'design', title: d.title, tools: d.tools, short: d.text, did: d.role, problem: designGroups[d.group].name }))];
-
-/* ---------- local fallback: keyword search over content.js ---------- */
-const words = s => (String(s).toLowerCase().match(/[a-z0-9+#.]{2,}/g) || []).map(w => w.replace(/\.+$/, '')).filter(w => !STOP.has(w));
-const STOP = new Set('the and for with you your are was has have this that what does did can how who his her their our from about any into job role will work skills skill experience years year use using used able strong good team a an of to in on is it as at be or by we'.split(' '));
-const textOf = p => [p.title, p.tools, p.short, p.did, p.problem, kinds[p.kind].name].join(' ');
-function score(q) {
-  const qs = new Set(words(q));
-  const proj = works.map(p => {
-    const hit = [...new Set(words(textOf(p)))].filter(w => qs.has(w));
-    return { p, hit, n: hit.length };
-  }).filter(x => x.n).sort((a, b) => b.n - a.n);
-  const sk = Object.values(skills).flat().filter(s => words(s).some(w => qs.has(w)));
-  return { proj, sk };
-}
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /* ---------- Ask-me chat ---------- */
 const log = $('chatlog'), history = [];
@@ -34,19 +20,6 @@ function bubble(who, text) {
   const d = document.createElement('div');
   d.className = 'msg ' + who; d.textContent = text;
   log.append(d); log.scrollTop = log.scrollHeight; return d;
-}
-function localAnswer(q) {
-  const { proj, sk } = score(q);
-  if (!proj.length && !sk.length) { // nothing in the projects or skills: look through the CV
-    const qs = new Set(words(q)), text = e => [e.title, e.label, e.sub, e.text, ...(e.points || [])].filter(Boolean).join('. ');
-    const best = cv.sections.flatMap(s => s.entries.map(e => ({ s, e, n: new Set(words(s.title + ' ' + text(e)).filter(w => qs.has(w))).size }))).sort((a, b) => b.n - a.n)[0];
-    if (best.n) return `From the resume, under ${best.s.title}: ${[best.e.title || best.e.label, best.e.when].filter(Boolean).join(', ')}. ${best.e.text || best.e.sub || best.e.points[0]}.`.replace(/\.\.$/, '.');
-  }
-  if (!proj.length && !sk.length) return `I couldn't find that in ${person.name}'s portfolio. The contact form below is the best way to ask directly.`;
-  let a = '';
-  if (sk.length) a += `${person.name} lists ${sk.slice(0, 5).join(', ')} on this portfolio. `;
-  if (proj.length) a += `Related work: ${proj.slice(0, 3).map(x => `${x.p.title} (${x.p.short.replace(/\.$/, '')})`).join('; ')}.`;
-  return a.trim();
 }
 async function ask(q) {
   q = q.trim(); if (!q) return;
@@ -58,9 +31,9 @@ async function ask(q) {
     if (!on) throw {};
     a = (await server({ question: q, before: history.slice(-4) })).answer;
   } catch (e) {
-    a = localAnswer(q);
-    if (e?.error === 'limit') a += ' (You’ve reached the AI limit for this hour, so this is a quick keyword answer.)';
-    else if (on) a += ' (The AI is busy, so this is a quick keyword answer.)';
+    a = answer(q);
+    if (e?.error === 'limit') a += ' (You’ve reached the AI limit for this hour, so this is a simple built-in answer.)';
+    else if (on) a += ' (The AI is busy, so this is a simple built-in answer.)';
   }
   out.textContent = a; log.scrollTop = log.scrollHeight;
   history.push({ me: true, text: q }, { text: a });
@@ -69,43 +42,43 @@ async function ask(q) {
 $('chatform').addEventListener('submit', e => { e.preventDefault(); ask($('chatin').value); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
 
-/* ---------- Project matcher ---------- */
-function showMatch(list, sk, summary, how) {
-  $('mresult').hidden = false;
-  $('mhow').textContent = how;
-  $('msum').textContent = summary;
-  const ul = $('mlist'); ul.replaceChildren();
-  for (const { id, why } of list) {
-    const p = works.find(x => x.id === id); if (!p) continue;
-    const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
-    a.href = (p.page || '') + '#' + p.id; a.textContent = p.title; s.textContent = why;
-    li.append(a, s); ul.append(li);
-  }
-  const box = $('mskills'); box.replaceChildren();
-  for (const k of sk) { const b = document.createElement('span'); b.textContent = k; box.append(b); }
-  $('mresult').classList.remove('in'); requestAnimationFrame(() => $('mresult').classList.add('in'));
+/* ---------- Job matcher ---------- */
+const chips = (name, list, how) => list?.length ? `<div class="need ${how}"><b>${name}</b><ul>${list.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '';
+function find(id) { // the title and link of a project or a design group
+  const p = projects.find(p => p.id === id), d = designs.find(d => d.id === id);
+  return p ? [p.title, p.study ? `case-study.html?p=${id}` : `#${id}`] : [d?.title, `#design-${id}`];
+}
+function showMatch(v, how) {
+  const box = $('mresult'), scored = Number.isFinite(v.score), some = [v.met, v.partly, v.missing].some(l => l?.length);
+  const works = (v.matches || []).map(m => [...find(m.id), m.why]).filter(([title]) => title), jobs = v.experience || [];
+  box.innerHTML = `<small id="mhow">${esc(how)}</small>
+    ${scored ? `<p class="score"><b>${v.score}%</b> estimated match</p><div class="meter" aria-hidden="true"><i style="width:${v.score}%"></i></div>` : ''}
+    <p>${esc(v.summary)}</p>
+    ${chips('Matches', v.met, 'yes')}${chips('Partly: basics or courses', v.partly, 'partly')}${chips('Not on this portfolio', v.missing, 'no')}
+    ${works.length ? `<h4>Projects to look at</h4><ol>${works.map(([t, href, why]) => `<li><a href="${esc(href)}">${esc(t)}</a><span>${esc(why)}</span></li>`).join('')}</ol>` : ''}
+    ${jobs.length ? `<h4>Related experience</h4><ol>${jobs.map(j => `<li><b>${esc(j.title)}</b><span>${esc(j.why)}</span></li>`).join('')}</ol>` : ''}
+    ${some ? `<p class="fine">${scored ? 'How the score works: a match counts 1, a partial one a half. The total is divided by the number of requirements found and rounded to the nearest 5. ' : 'There are too few requirements here for a score. '}This is only an estimate from this website’s content, not a hiring assessment.</p>` : ''}`;
+  box.hidden = false; box.classList.remove('in'); requestAnimationFrame(() => box.classList.add('in'));
 }
 $('matchform').addEventListener('submit', async e => {
   e.preventDefault();
-  const jd = $('jd').value.trim();
-  if (jd.length < 15) { $('mhow').textContent = ''; $('mresult').hidden = false; $('msum').textContent = 'Paste a few lines of the job description first.'; $('mlist').replaceChildren(); $('mskills').replaceChildren(); return; }
-  const btn = $('matchgo'); btn.disabled = true; btn.textContent = 'Matching…';
+  const jd = $('jd').value.trim(), btn = $('matchgo');
+  if (btn.disabled) return;
+  if (jd.length < 15) return showMatch({ summary: 'Paste a few lines of the job description first.' }, '');
+  btn.disabled = true; btn.textContent = 'Matching…';
   try {
-    if (!on) throw 0;
-    const v = await server({ job: jd.slice(0, 4000) });
-    showMatch(v.matches, v.skills, v.summary, 'Matched by AI from this portfolio');
-  } catch {
-    const { proj, sk } = score(jd);
-    showMatch(proj.slice(0, 3).map(x => ({ id: x.p.id, why: 'Shares: ' + x.hit.slice(0, 5).join(', ') })), sk,
-      proj.length ? `${proj.length} of ${works.length} ${designs.length ? 'projects and designs' : 'projects'} share words with this job.` : 'No close keyword matches. The AI chat or the contact form can help.', 'Keyword match');
+    if (!on) throw {};
+    showMatch(await server({ job: jd.slice(0, 4000) }), 'Compared by AI, using only this portfolio');
+  } catch (e) {
+    showMatch(matchJob(jd), `${e?.error === 'limit' ? 'AI limit reached for this hour. ' : on ? 'The AI is busy. ' : ''}Compared with a built-in skill list, without AI`);
   }
   btn.disabled = false; btn.textContent = 'Match my work';
 });
 
-/* ---------- Is the AI on? On a local server there is no api folder at work, so it stays in keyword mode ---------- */
+/* ---------- Is the AI on? On a local server there is no api folder at work, so the built-in answers stay on ---------- */
 fetch('api/chat').then(r => r.ok ? r.json() : {}).then(v => {
   on = v.on === true;
-  for (const el of document.querySelectorAll('[data-ai]')) el.textContent = on ? 'AI on' : 'Keyword mode';
+  for (const el of document.querySelectorAll('[data-ai]')) el.textContent = on ? 'AI on' : 'Basic mode, no AI';
   for (const el of document.querySelectorAll('[data-ai-note]')) el.hidden = !on;
 }).catch(() => {});
 
@@ -113,4 +86,7 @@ fetch('api/chat').then(r => r.ok ? r.json() : {}).then(v => {
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in self) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('main section:not(#hero):not(#contact) > *:not(.still)').forEach(el => { el.classList.add('rv'); io.observe(el); });
+  // Skills: each group draws its line, then its tags land one after the other
+  $('skillset').classList.add('play');
+  for (const s of document.querySelectorAll('.skill')) { s.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--i', i)); io.observe(s); }
 }
