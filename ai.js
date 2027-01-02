@@ -6,6 +6,7 @@ import { answer, matchJob } from './answers.js';
 const $ = id => document.getElementById(id);
 async function server(body) {
   const r = await fetch('api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+  if (r.status === 429) throw { error: 'limit' }; // ours or the Vercel Firewall's, which doesn't answer in our JSON
   const v = await r.json().catch(() => ({}));
   if (!r.ok) throw v; // { error: 'limit' }, 'busy', 'off' and so on
   return v;
@@ -15,29 +16,31 @@ let on = false; // is the AI available here?
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /* ---------- Ask-me chat ---------- */
-const log = $('chatlog'), history = [];
+// Only the question itself is sent. Earlier messages stay on the screen and nowhere else
+const log = $('chatlog');
 function bubble(who, text) {
   const d = document.createElement('div');
   d.className = 'msg ' + who; d.textContent = text;
   log.append(d); log.scrollTop = log.scrollHeight; return d;
 }
+let busy = false; // one question at a time, also from the suggestions
 async function ask(q) {
-  q = q.trim(); if (!q) return;
+  q = q.trim(); if (!q || busy) return;
+  busy = true;
   bubble('me', q);
   const out = bubble('bot', 'Thinking…');
   $('chatin').value = ''; $('chatgo').disabled = true;
   let a;
   try {
     if (!on) throw {};
-    a = (await server({ question: q, before: history.slice(-4) })).answer;
+    a = (await server({ question: q })).answer;
   } catch (e) {
     a = answer(q);
-    if (e?.error === 'limit') a += ' (You’ve reached the AI limit for this hour, so this is a simple built-in answer.)';
+    if (e?.error === 'limit') a += ' (You’ve reached the AI limit for now, so this is a simple built-in answer.)';
     else if (on) a += ' (The AI is busy, so this is a simple built-in answer.)';
   }
   out.textContent = a; log.scrollTop = log.scrollHeight;
-  history.push({ me: true, text: q }, { text: a });
-  $('chatgo').disabled = false;
+  $('chatgo').disabled = busy = false;
 }
 $('chatform').addEventListener('submit', e => { e.preventDefault(); ask($('chatin').value); });
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
@@ -60,6 +63,13 @@ function showMatch(v, how) {
     ${some ? `<p class="fine">${scored ? 'How the score works: a match counts 1, a partial one a half. The total is divided by the number of requirements found and rounded to the nearest 5. ' : 'There are too few requirements here for a score. '}This is only an estimate from this website’s content, not a hiring assessment.</p>` : ''}`;
   box.hidden = false; box.classList.remove('in'); requestAnimationFrame(() => box.classList.add('in'));
 }
+const MAX_JOB = $('jd').maxLength, number = n => n.toLocaleString('en');
+function count() {
+  const n = $('jd').value.length;
+  $('jdcount').textContent = `${number(n)} of ${number(MAX_JOB)} characters.`;
+  $('jdfull').textContent = n >= MAX_JOB ? 'That’s the limit, so a longer post is cut off here. Keep the part with tasks and requirements.' : '';
+}
+$('jd').addEventListener('input', count); count();
 $('matchform').addEventListener('submit', async e => {
   e.preventDefault();
   const jd = $('jd').value.trim(), btn = $('matchgo');
@@ -68,9 +78,9 @@ $('matchform').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = 'Matching…';
   try {
     if (!on) throw {};
-    showMatch(await server({ job: jd.slice(0, 4000) }), 'Compared by AI, using only this portfolio');
+    showMatch(await server({ job: jd }), 'Compared by AI, using only this portfolio');
   } catch (e) {
-    showMatch(matchJob(jd), `${e?.error === 'limit' ? 'AI limit reached for this hour. ' : on ? 'The AI is busy. ' : ''}Compared with a built-in skill list, without AI`);
+    showMatch(matchJob(jd), `${e?.error === 'limit' ? 'AI limit reached for now. ' : on ? 'The AI is busy. ' : ''}Compared with a built-in skill list, without AI`);
   }
   btn.disabled = false; btn.textContent = 'Match my work';
 });

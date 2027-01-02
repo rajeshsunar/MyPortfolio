@@ -174,6 +174,8 @@ textarea{min-height:120px;resize:vertical}
 .err{font-size:15px;font-weight:600}.err:empty,#sent:empty{display:none}
 form .btn.full{justify-self:start;background:#fff;border-color:#fff;color:var(--blue)}#sent{font-weight:600}
 footer{position:relative;padding:24px var(--pad);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px}
+#privacy{flex:0 0 100%;scroll-margin-top:90px;padding-bottom:18px}#privacy h2{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3}#privacy p{margin-top:6px;max-width:92ch;font-size:16px;line-height:1.55}#privacy a{text-underline-offset:4px}
+.via{font-size:15px}
 #toast{position:fixed;z-index:9;left:50%;bottom:24px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:6px;background:var(--text);color:var(--bg);opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none}#toast.up{opacity:1;transform:none}
 
 @media(max-width:1000px){#cells{grid-template-columns:repeat(4,minmax(0,1fr))}}

@@ -128,19 +128,19 @@ export const projects = [
 // size: width and height of the large one. note: an extra line about one piece. video: 'file.mp4' in img/design/, the picture is then its cover.
 // hidden: true removes a piece everywhere on the site, also from the AI. Blur every QR code before you add a picture.
 export const designs = [
+  // The people in these pictures are blurred until they agree to be shown. Never put a sharp version in img/design/: this folder is public.
   { id: 'one-more-fellow', org: ['samaanta'], title: 'One More Fellow', for: 'For Samaanta Foundation', year: '2025–26', tools: 'Canva and Figma', stickers: true,
     short: 'Banners, a post, a hike poster and stickers for a campaign to fund one more student.',
     brief: 'A fundraising campaign, led by fellows, to fund one more student.',
     did: 'I designed the banners for 2026 and 2027, the 2027 post, the hike poster and the nine stickers.',
     result: 'The fundraising team I was part of raised NPR 11 lakh in 2026.',
     pieces: [
-      { file: 'one-more-fellow-2027', size: [2000, 1414], type: 'Campaign banner, 2027', alt: 'Banner titled One More Fellow 2027, A Fellow-led fundraising campaign 2026, with a student holding a microphone and photos of fellows laid over the portrait' },
-      { file: 'one-more-fellow-2027-post', size: [1080, 1350], type: 'Campaign post, 2027', alt: 'The 2027 campaign as a tall post: the title One More Fellow 2027, the same portrait with photos of fellows, and the line Passing on the opportunity we once received' },
-      { file: 'one-more-fellow-banner', size: [2000, 1414], type: 'Campaign banner, 2026', alt: 'Banner with a smiling student in a red Samaanta Foundation shirt and the words One More Fellow 2026, Fundraising Campaign 2025' },
-      { file: 'hike-for-education', size: [1080, 1440], type: 'Hike for Education poster', alt: 'Poster titled Hike for Education, with a route map from Bhundol and Hattiban to Champadevi, the date 27th Dec and three supporters' },
+      { file: 'one-more-fellow-2027', size: [2000, 1414], type: 'Campaign banner, 2027 (people blurred)', alt: 'Banner titled One More Fellow 2027, A Fellow-led fundraising campaign 2026, with a blurred portrait and photos on the right' },
+      { file: 'one-more-fellow-2027-post', size: [1080, 1350], type: 'Campaign post, 2027 (people blurred)', alt: 'The 2027 campaign as a tall post: the title One More Fellow 2027, the same blurred portrait and photos, and the line Passing on the opportunity we once received' },
+      { file: 'one-more-fellow-banner', size: [2000, 1414], type: 'Campaign banner, 2026 (people blurred)', alt: 'Banner with a blurred person in a red Samaanta Foundation shirt and the words One More Fellow 2026, Fundraising Campaign 2025' },
+      { file: 'hike-for-education', size: [1080, 1440], type: 'Hike for Education poster (people blurred)', alt: 'Poster titled Hike for Education, with a route map from Bhundol and Hattiban to Champadevi, the date 27th Dec and three supporters' },
       { file: 'hike-stickers', size: [1415, 2000], type: 'Sticker sheet', alt: 'Print sheet with nine stickers: hiking boots, mountains, footprints and short lines such as Forward and Upward and Be the Change' },
-      { file: 'journey-from-humla', size: [1080, 1080], type: 'Story post', note: 'The story post, “Journey from Humla to AUW”, is separate social media work for Samaanta. It is not part of the campaign.', alt: 'Post with a smiling student holding a camera, titled Journey From Humla to AUW, Sonam Tsokid Lama, with a short text about studying abroad' },
-      { file: 'cohort-15-reel', size: [1080, 1350], type: 'Reel', video: 'cohort-15-reel.mp4', note: 'The reel, which welcomes Samaanta’s 15th cohort on a map of Nepal, is also separate social media work.', alt: 'Map of Nepal with the words Samaanta Foundation welcomes its 15th Cohort' },
+      { file: 'cohort-15-reel', size: [1080, 1350], type: 'Opening frame of a reel', note: 'The reel, which welcomes Samaanta’s 15th cohort on a map of Nepal, is separate social media work. Only its opening frame is shown here.', alt: 'Map of Nepal with the words Samaanta Foundation welcomes its 15th Cohort' },
     ] },
   { id: 'maakre', org: ['maakre'], title: 'Maakre Transport', for: 'Design assignment for a graphic designer job at Maakre Transport, a real transport company in Australia.', year: '2026', tools: 'Canva',
     short: 'Three social posts, each with one clear idea.',
@@ -164,8 +164,8 @@ export const designs = [
     brief: 'Banners for the home’s 25th anniversary, one to thank its partners and one to thank its board.',
     did: 'I designed both banners, with a long text that stays readable over photos.',
     pieces: [
-      { file: 'horizon-partners', size: [1000, 2000], type: 'Banner for the partners', alt: 'Tall blue banner with coloured shapes, a thank-you text to partners and board members, and two smiling boys at the bottom' },
-      { file: 'horizon-board', size: [1000, 2000], type: 'Banner for the board', alt: 'Tall banner with a thank-you text to the Nepal Board of Trustees over three photos of children' },
+      { file: 'horizon-partners', size: [1000, 2000], type: 'Banner for the partners (people blurred)', alt: 'Tall blue banner with coloured shapes, a thank-you text to partners and board members, and a blurred photo at the bottom' },
+      { file: 'horizon-board', size: [1000, 2000], type: 'Banner for the board (people blurred)', alt: 'Tall banner with a thank-you text to the Nepal Board of Trustees over blurred photos' },
     ] },
 ].map(g => ({ ...g, pieces: g.pieces.filter(p => !p.hidden) })).filter(g => g.pieces.length);
 

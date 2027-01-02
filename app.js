@@ -153,7 +153,7 @@ $('form').addEventListener('submit', async e => {
     const res = await fetch(SEND_TO, {
       method: 'POST', signal: AbortSignal.timeout(20000),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ name: $('name').value, email: $('email').value, message: $('message').value })
+      body: JSON.stringify({ name: $('name').value, email: $('email').value, message: $('message').value, _gotcha: $('gotcha').value })
     });
     if (!res.ok) throw new Error(res.status === 429 ? 'Too many messages were sent just now. Please wait a minute.' : 'Sorry, that didn’t send.');
     form.reset();

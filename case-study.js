@@ -26,6 +26,8 @@ const part = s => `<section><h2>${esc(s.title)}</h2><div>${[
   s.go && `<p><a class="btn" href="${link(s.go[0])}">${esc(s.go[1])}</a></p>`,
 ].filter(Boolean).join('')}</div></section>`;
 
+const meta = q => document.querySelector(q), url = meta('meta[property="og:url"]').content + (id ? `?p=${id}` : '');
+const canon = document.createElement('link'); canon.rel = 'canonical'; canon.href = url; document.head.append(canon);
 if (!id) {
   box.innerHTML = `<div class="start"><h1>Case studies</h1><p class="lead">${asked ? 'That one doesn’t exist, but these do.' : 'The longer stories behind the work.'}</p></div>
     <ul class="index">${ids.map(i => `<li><a href="${link(i)}">${esc(name(i))}</a><span>${esc(cases[i].lead)}</span></li>`).join('')}</ul>`;
@@ -37,9 +39,8 @@ if (!id) {
     ${p.draft ? '<p class="draft">Draft: details to be added</p>' : ''}<dl class="facts">${rows(facts)}</dl>
     ${links.length ? `<div class="row">${links.map((l, i) => `<a class="btn${i ? '' : ' full'}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}<span class="sr"> (opens in a new tab)</span></a>`).join('')}</div>` : ''}
   </div>${c.parts.map(part).join('')}<p class="after"><a class="btn" href="${link(after)}">Next: ${esc(name(after))}</a></p>`;
-  const meta = q => document.querySelector(q), url = `${meta('link[rel=canonical]').href.split('?')[0]}?p=${id}`;
-  document.title = `${title} | Rajesh Sunar`;
-  meta('link[rel=canonical]').href = url; meta('meta[property="og:url"]').content = url; meta('meta[property="og:title"]').content = document.title;
+  document.title = `${title}: case study | Rajesh Sunar`;
+  meta('meta[property="og:url"]').content = url; meta('meta[property="og:title"]').content = document.title;
   meta('meta[name=description]').content = meta('meta[property="og:description"]').content = c.lead;
   if (p.draft) { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.append(m); }
 }

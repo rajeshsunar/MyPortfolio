@@ -16,7 +16,7 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 - `design.js`: the Graphic design section, its full view with zoom, and the sticker board. The work itself is `designs` in `content.js`, see "Graphic design" below. The sticker names and places are the list at the top of `design.js`
 - `logos.js`: draws the logo tiles. `img/logos/` has the files, see "Logos" below
 - `design.html`: only forwards an old address to the section
-- `img/design/`: two WebP files per picture, `name.webp` (up to 2000px on the long side, never enlarged) and `name-s.webp` (up to 900px), the stickers, and the reel with its cover
+- `img/design/`: two WebP files per picture, `name.webp` (up to 2000px on the long side, never enlarged) and `name-s.webp` (up to 900px), and the stickers. People are blurred until they agree to be shown; the sharp files, the reel and the Humla story wait in `design-originals/waiting-for-permission/` and `D:\portfolio-backup`, which never go online
 - `design-originals/`: put your original designs here. Git ignores this folder, so it is never uploaded
 - `resume.js`: the full-screen resume reader behind the Resume button, built from `cv`
 - `resume/Rajesh-Sunar-Resume.pdf`: the file behind "Download PDF". To change it, replace it with the same name, and update `cv` so both say the same
@@ -51,6 +51,11 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 ## Proof behind a skill
 `proof` in `content.js` links a skill to projects and design groups. A skill with proof gets a small number and opens a list. Write the name exactly as in `skills`, then `[id, 'what it shows']` for each. Remove the line and the skill is a plain tag again.
 
+## Search engines
+- Title, description and the facts about me for Google (the `ld+json` line) are at the top of `index.html`.
+- `sitemap.xml` lists the pages. Add a line for a new case study, and change `lastmod` after a big update. The `<noscript>` list in `index.html` needs the new link too.
+- If the web address changes, replace it in `index.html`, `case-study.html`, `playground.html`, `design.html`, `robots.txt` and `sitemap.xml`.
+
 ## Logos
 `orgs` in `content.js` is the list of logos. Timeline entries, projects and design groups point to it with `org: ['id']`, at most two each.
 - Add a logo: trim the empty space around it and save it in `img/logos/` as WebP with a transparent background, about 400px on the long side (at least 220px wide for a wide logo, or it looks blurry). An SVG is fine too, without scripts or outside links in it. Then add a line to `orgs` with `id`, `name`, `logo`, `width` and `height`.
@@ -62,5 +67,11 @@ Open it: browsers block this site if you double-click index.html, so run it thro
 1. Make a free key at https://console.groq.com. Never put it in the code or on GitHub.
 2. In Vercel: Settings, Environment Variables, add `GROQ_API_KEY`. Then deploy again, because only new deployments can read it.
 3. The Ask AI section says "AI on" when it works. On your computer, or when the free limit is used up, it uses the built-in answers and says "Basic mode, no AI" or that the AI is busy.
+
+The chat sends one question at a time and nothing said before. The site keeps no conversations. Logs hold only the model name and a status code.
+
+Limits:
+- `api/chat.js` allows 10 questions per visitor per hour. This is only a backup: it is counted in memory, lost on a restart and not shared between server copies.
+- The real limit is one Vercel Firewall rule. In the project: Firewall, Configure, New Rule. If Request Path equals `/api/chat` and Method equals `POST`, then Rate Limit, Fixed Window, 600 seconds, 8 requests, key IP Address, action Too Many Requests (429). Review changes, then Publish.
 
 If the AI never answers, open the project in Vercel and look under Logs for lines that start with "Groq".
